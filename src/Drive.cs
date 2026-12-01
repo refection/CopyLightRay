@@ -42,7 +42,7 @@ static class DriveSetup
         int code = Util.Run("authorize drive " + blob, out o, out e, started);
         string token = ExtractToken(o + "\n" + e);
         if (token != null) return token;
-        error = code == 0 ? L.T("Google no devolvió el permiso.") : ConsoleMenu.LastErrorLine(e);
+        error = code == 0 ? L.T("Google no devolvió el permiso.") : (Explain(e) ?? ConsoleMenu.LastErrorLine(e));
         if (error == "") error = L.T("Se canceló o se cerró el navegador antes de terminar.");
         return null;
     }
@@ -121,6 +121,8 @@ static class DriveSetup
             return L.T("El permiso de Google venció o se revocó. Borrá la conexión y volvé a conectar con «Google Drive...».");
         if (l.Contains("duplicate object") || l.Contains("duplicate directory") || l.Contains("duplicate"))
             return L.T("En Google Drive hay dos archivos o carpetas con el mismo nombre en el mismo lugar (Drive lo permite, una PC no). Renombrá o borrá uno de los dos en drive.google.com.");
+        if (l.Contains("access_denied") || l.Contains("admin_policy_enforced") || l.Contains("org_internal"))
+            return L.T("Google no dio el permiso. Si tocaste «Cancelar», volvé a intentar. Con una cuenta de trabajo o de estudio, el administrador puede bloquear apps externas: probá con una cuenta personal o pedile que permita CopyLightRay.");
         if (l.Contains("cannotdownloadabusivefile") || l.Contains("abuse"))
             return L.T("Google marcó un archivo como posible virus y no deja bajarlo con programas.");
         if (l.Contains("exportsizelimitexceeded"))
