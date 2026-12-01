@@ -114,18 +114,40 @@ static class MyTasks
         }
     }
 
+    // Quita una de las recientes (la ✕ del menú). No toca ningún archivo.
+    public static void RemoveRecent(Dictionary<string, object> job)
+    {
+        lock (gate)
+        {
+            List<Dictionary<string, object>> l = Get("recientes");
+            string r = Route(job);
+            l.RemoveAll(x => Route(x) == r);
+            Put("recientes", l);
+        }
+    }
+
     // "D:\Fotos  ➜  gdrive:Respaldo"
     public static string RouteText(Dictionary<string, object> j)
     {
-        return Where(Util.Str(j, "srcRemote"), Util.Str(j, "srcPath"), Util.Str(j, "srcFolder")) + "  ➜  " +
-               Where(Util.Str(j, "dstRemote"), Util.Str(j, "dstPath"), Util.Str(j, "dstFolder"));
+        return SideText(j, "src") + "  ➜  " + SideText(j, "dst");
+    }
+
+    // Un lado de la tarea: side = "src" o "dst"
+    public static string SideText(Dictionary<string, object> j, string side)
+    {
+        return Where(Util.Str(j, side + "Remote"), Util.Str(j, side + "Path"), Util.Str(j, side + "Folder"));
     }
 
     static string Where(string remote, string path, string discFolder)
     {
         if (remote == "") return path;
         if (Discovery.IsDiscoveryRemote(remote))
-            return remote.Substring(4).ToUpperInvariant() + (discFolder != "" ? "\\" + discFolder : "") + (path != "" ? "\\" + path.Replace('/', '\\') : "");
+        {
+            // el nombre real de la PC si está vinculada (lan_studio_pc -> STUDIO-PC)
+            KnownPc k = Linked.ForRemote(remote, discFolder, null);
+            string pc = k != null ? k.Pc : remote.Substring(4).ToUpperInvariant();
+            return pc + (discFolder != "" ? "\\" + discFolder : "") + (path != "" ? "\\" + path.Replace('/', '\\') : "");
+        }
         return remote + ":" + path;
     }
 

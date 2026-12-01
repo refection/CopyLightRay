@@ -946,3 +946,5 @@ Actualizar conexiones y chequeos	Refresh connections and checks
 Interfaz web de rclone	rclone web interface
 Volver a leer las conexiones y revisar origen y destino;\ny la interfaz web de rclone (explorador de archivos, montajes, estadísticas).	Reload connections and re-check source and destination;\nand the rclone web interface (file browser, mounts, statistics).
 Google no dio el permiso. Si tocaste «Cancelar», volvé a intentar. Con una cuenta de trabajo o de estudio, el administrador puede bloquear apps externas: probá con una cuenta personal o pedile que permita CopyLightRay.	Google didn't grant the permission. If you clicked “Cancel”, try again. With a work or school account, the administrator can block external apps: try a personal account or ask them to allow CopyLightRay.
+Quitar de Recientes (no toca ningún archivo)	Remove from Recent (doesn't touch any file)
+Cargar esta tarea	Load this task

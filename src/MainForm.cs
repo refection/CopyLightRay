@@ -224,6 +224,7 @@ class MainForm : Form
         tasks.FlatAppearance.BorderColor = Color.FromArgb(30, 64, 175);
         tasks.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
         tasks.Click += delegate { ShowTasksMenu(tasks); };
+        tasksButton = tasks;
         Tip(L.T("Tus tareas guardadas y las últimas que hiciste:\nun clic y queda todo listo (origen, destino, operación y opciones).\nTambién para guardar la tarea actual con un nombre."), tasks);
         right.Controls.Add(web);
         right.Controls.Add(tasks);
@@ -752,14 +753,22 @@ class MainForm : Form
         List<Dictionary<string, object>> recent = MyTasks.Recent();
         if (recent.Count > 0)
         {
-            m.Items.Add(new ToolStripSeparator());
-            m.Items.Add(Caption(L.T("RECIENTES")));
+            ToolStripSeparator sep = new ToolStripSeparator();
+            ToolStripItem head = Caption(L.T("RECIENTES"));
+            m.Items.Add(sep);
+            m.Items.Add(head);
+            List<ToolStripItem> rows = new List<ToolStripItem>();
             foreach (Dictionary<string, object> j in recent)
             {
-                Dictionary<string, object> jj = j;
-                ToolStripMenuItem it = new ToolStripMenuItem(OpName(Util.Str(j, "op")) + "   " + MyTasks.RouteText(j) + "   (" + MyTasks.When(Util.Str(j, "doneAt")) + ")");
-                it.Click += delegate { LoadTask(jj, null); };
-                m.Items.Add(it);
+                ToolStripItem row = RecentRow(m, j, delegate (ToolStripItem self)
+                {
+                    // ✕: sale de la lista y el menú sigue abierto
+                    rows.Remove(self);
+                    m.Items.Remove(self);
+                    if (rows.Count == 0) { m.Items.Remove(head); m.Items.Remove(sep); }
+                });
+                rows.Add(row);
+                m.Items.Add(row);
             }
         }
         m.Items.Add(new ToolStripSeparator());
@@ -772,7 +781,85 @@ class MainForm : Form
         };
         m.Items.Add(manage);
         m.ShowItemToolTips = true;
+        lastTasksMenu = m;
         m.Show(anchor, new Point(anchor.Width - m.PreferredSize.Width, anchor.Height));
+    }
+
+    ContextMenuStrip lastTasksMenu;
+    Button tasksButton;
+
+    // Una reciente: operación y cuándo; ORIGEN y DESTINO en renglones separados; ✕ a la derecha para quitarla.
+    ToolStripItem RecentRow(ContextMenuStrip m, Dictionary<string, object> j, Action<ToolStripItem> removed)
+    {
+        int w = Util.Px(540), lineH = Util.Px(19);
+        Panel p = new Panel();
+        p.Size = new Size(w, Util.Px(66));
+        p.BackColor = Theme.Card;
+        p.Cursor = Cursors.Hand;
+        // línea fina abajo: cada reciente queda separada de la siguiente
+        p.Paint += delegate (object s, PaintEventArgs e)
+        {
+            using (Pen pen = new Pen(Theme.Border)) e.Graphics.DrawLine(pen, Util.Px(10), p.Height - 1, p.Width - Util.Px(10), p.Height - 1);
+        };
+        Label top = new Label();
+        top.Text = OpName(Util.Str(j, "op")) + "  ·  " + MyTasks.When(Util.Str(j, "doneAt"));
+        top.Font = Theme.Bold;
+        top.SetBounds(Util.Px(10), Util.Px(4), w - Util.Px(60), lineH);
+        List<Control> parts = new List<Control>();
+        parts.AddRange(SideLabels(L.T("ORIGEN"), MyTasks.SideText(j, "src"), Theme.Blue, Util.Px(4) + lineH, w, lineH));
+        parts.AddRange(SideLabels(L.T("DESTINO"), MyTasks.SideText(j, "dst"), Theme.Green, Util.Px(4) + 2 * lineH, w, lineH));
+        Button x = new Button();
+        x.Text = "✕";
+        x.FlatStyle = FlatStyle.Flat;
+        x.FlatAppearance.BorderSize = 0;
+        x.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 226, 226);
+        x.ForeColor = Theme.Muted;
+        x.Font = Theme.Section;
+        x.TabStop = false;
+        x.SetBounds(w - Util.Px(40), Util.Px(16), Util.Px(32), Util.Px(32));
+        tips.SetToolTip(x, L.T("Quitar de Recientes (no toca ningún archivo)"));
+        p.Controls.Add(top); p.Controls.Add(x);
+        foreach (Control c in parts) p.Controls.Add(c);
+        parts.Add(p); parts.Add(top);
+
+        ToolStripControlHost host = new ToolStripControlHost(p);
+        host.AutoSize = false;
+        host.Size = p.Size;
+        host.Margin = new Padding(0, 1, 0, 1);
+        host.Padding = Padding.Empty;
+        EventHandler load = delegate { m.Close(); LoadTask(j, null); };
+        EventHandler hover = delegate { p.BackColor = Color.FromArgb(239, 246, 255); };
+        EventHandler leave = delegate { if (!p.ClientRectangle.Contains(p.PointToClient(Cursor.Position))) p.BackColor = Theme.Card; };
+        foreach (Control c in parts)
+        {
+            c.Click += load;
+            c.MouseEnter += hover;
+            c.MouseLeave += leave;
+        }
+        tips.SetToolTip(p, L.T("Cargar esta tarea"));
+        x.Click += delegate { MyTasks.RemoveRecent(j); removed(host); };
+        return host;
+    }
+
+    // "ORIGEN" en color y la dirección al lado (con … si no entra; completa al pasar el mouse)
+    Control[] SideLabels(string side, string where, Color c, int y, int w, int h)
+    {
+        Label s = new Label();
+        s.Text = side;
+        s.Font = Theme.Small;
+        s.ForeColor = c;
+        s.TextAlign = ContentAlignment.MiddleLeft;
+        s.SetBounds(Util.Px(22), y, Util.Px(92), h);
+        Label l = new Label();
+        l.Text = where;
+        l.Font = Theme.Normal;
+        l.ForeColor = Theme.Text;
+        l.AutoEllipsis = true;
+        l.UseMnemonic = false;
+        l.TextAlign = ContentAlignment.MiddleLeft;
+        l.SetBounds(Util.Px(116), y, w - Util.Px(166), h);
+        tips.SetToolTip(l, side + ": " + where);
+        return new Control[] { s, l };
     }
 
     static ToolStripItem Caption(string text)
@@ -1985,6 +2072,7 @@ class MainForm : Form
         if (Arg("--editor") != null) { TestEditor(); return; }
         if (Arg("--ventana") != null) { TestWindow(Arg("--ventana")); return; }
         if (Arg("--discovery-compartir") != null) { TestDiscoveryShare(); return; }
+        if (Array.IndexOf(testArgs, "--menu-tareas") >= 0) { TestTasksMenu(); return; }
         quiet = true;
         Location = new Point(-20000, -20000); // fuera de la pantalla para no molestar
         WindowState = FormWindowState.Normal;
@@ -1995,6 +2083,54 @@ class MainForm : Form
     }
 
 #if NOADMIN_TEST
+    // --menu-tareas --png salida.png [--quitar-reciente]: abre «Mis tareas», lo captura; con --quitar-reciente toca
+    // la ✕ de la primera reciente y vuelve a capturar (salida.png.despues.png). En salida.png.txt, las recientes.
+    void TestTasksMenu()
+    {
+        int ticks = 0;
+        Timer t = new Timer();
+        t.Interval = 700;
+        t.Tick += delegate
+        {
+            ticks++;
+            if (ticks == 2) ShowTasksMenu(tasksButton);
+            if (ticks == 3) SnapControl(lastTasksMenu, Arg("--png"));
+            if (ticks == 4 && Array.IndexOf(testArgs, "--quitar-reciente") >= 0)
+                foreach (ToolStripItem it in lastTasksMenu.Items)
+                {
+                    ToolStripControlHost h = it as ToolStripControlHost;
+                    if (h == null) continue;
+                    foreach (Control c in h.Control.Controls) { Button b = c as Button; if (b != null) { b.PerformClick(); break; } }
+                    break;
+                }
+            if (ticks == 5)
+            {
+                if (Array.IndexOf(testArgs, "--quitar-reciente") >= 0) SnapControl(lastTasksMenu, Arg("--png") + ".despues.png");
+                StringBuilder sb = new StringBuilder("ABIERTO=" + lastTasksMenu.Visible + "\n");
+                foreach (Dictionary<string, object> j in MyTasks.Recent()) sb.AppendLine(MyTasks.RouteText(j));
+                File.WriteAllText(Arg("--png") + ".txt", sb.ToString(), Encoding.UTF8);
+                t.Stop();
+                lastTasksMenu.Close();
+                Close();
+            }
+        };
+        t.Start();
+    }
+
+    static void SnapControl(Control c, string png)
+    {
+        using (Bitmap b = new Bitmap(c.Width, c.Height))
+        {
+            using (Graphics g = Graphics.FromImage(b))
+            {
+                IntPtr dc = g.GetHdc();
+                PrintWindow(c.Handle, dc, 2);
+                g.ReleaseHdc(dc);
+            }
+            b.Save(png, System.Drawing.Imaging.ImageFormat.Png);
+        }
+    }
+
     // --discovery-compartir carpeta [--rw] [--segundos 60] --png salida.png: comparte, captura a los 4 s y sigue
     // compartiendo hasta que pasan los segundos; al final deja el registro de actividad en salida.png.txt.
     void TestDiscoveryShare()
