@@ -75,6 +75,7 @@ Requirements: Windows with .NET Framework 4.x (the C# compiler `csc.exe` ships w
 1. Download **rclone v1.75.2 for Windows amd64** from <https://downloads.rclone.org/v1.75.2/rclone-v1.75.2-windows-amd64.zip> and put `rclone.exe` in `vendor\` (expected SHA-256: `41eab3e118d264920b62c3327966c5ece0dc4dd715ee617d9e30450d8ead95a4`).
 2. `.\build.ps1` → `dist\CopyLightRay.exe` (`.\build.ps1 -Test` builds a test version that doesn't ask for administrator rights).
 3. `python -I build-mac.py` → `dist\CopyLightRay-mac.zip`.
+4. `.\docs\build-guide.ps1` → `dist\CopyLightRay-User-Guide.pdf` and a self-contained `dist\CopyLightRay-User-Guide.html` (images embedded) from `docs\CopyLightRay-User-Guide.html`.
 
 `release.ps1` builds a signed release; it needs the private release key, which is not in this repository.
 

@@ -1,10 +1,20 @@
-# builds
+# --- compilados (se generan con build.ps1 / build-mac.py / release.ps1)
 dist/
 obj/
-# rclone.exe is downloaded from rclone.org (see README: Build from source)
+# rclone.exe se baja de rclone.org (ver README: Build from source)
 vendor/
-# internal notes and local files
+
+# --- solo de esta PC: nunca va a GitHub
+# clave privada de firma de versiones: hacer copia aparte (USB o gestor de contraseñas)
+_privado/
+# respaldos del proyecto
+_respaldos/
+# tareas .bat guardadas por el usuario
+_tareas/
+# notas internas
 ESTADO.md
+
+# --- por las dudas
 *.pem
 !docs/release-signing-key.pub.pem
 *.key

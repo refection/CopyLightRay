@@ -33,6 +33,11 @@
   .b { background: var(--blue); } .g { background: var(--green); } .a { background: var(--amber); } .t { background: var(--teal); } .p { background: var(--purple); } .s { background: #475569; }
   .page { break-before: page; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* en pantalla (no al imprimir): columna centrada con márgenes */
+  @media screen {
+    body { max-width: 920px; margin: 0 auto; padding: 24px 28px 60px; background: #fff; }
+    .cover { height: auto; padding: 70px 0 60px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+  }
 </style>
 </head>
 <body>

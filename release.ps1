@@ -1,9 +1,9 @@
 # Arma una versión para publicar en GitHub:
 #   dist\release\v<versión>\  CopyLightRay.exe, CopyLightRay-mac.zip, CopyLightRay-User-Guide.pdf,
 #                             SHA256SUMS.txt (+ .sig), copylightray-update.json (+ .sig)
-# El manifiesto y la lista de SHA-256 van firmados con la clave privada de versiones, que vive FUERA del
-# repositorio (su ruta va en -Key o en la variable COPYLIGHTRAY_SIGNING_KEY). Sin esa clave no se puede
-# publicar una versión que el programa acepte.
+# El manifiesto y la lista de SHA-256 van firmados con la clave privada de versiones. Por defecto está en
+# _privado\firma\ (carpeta que git ignora: nunca se sube); también se puede pasar con -Key o con la
+# variable COPYLIGHTRAY_SIGNING_KEY. Sin esa clave no se puede publicar una versión que el programa acepte.
 #
 #   .\release.ps1 -Version 2.34
 #   (notas en release-notes\v2.34.en.md y release-notes\v2.34.es.md; la primera línea es el resumen)
@@ -19,8 +19,15 @@ $openssl = (Get-Command openssl -ErrorAction SilentlyContinue).Source
 if (-not $openssl) { $openssl = 'C:\Program Files\Git\usr\bin\openssl.exe' }
 $pub = Join-Path $root 'docs\release-signing-key.pub.pem'
 
-if (-not $Key -or -not (Test-Path $Key)) { throw "Falta la clave privada de firma (-Key o COPYLIGHTRAY_SIGNING_KEY): $Key" }
-if ((Resolve-Path $Key).Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { throw 'La clave privada no puede estar dentro del repositorio.' }
+if (-not $Key) { $Key = Join-Path $root '_privado\firma\copylightray-release-key.pem' }
+if (-not (Test-Path $Key)) { throw "Falta la clave privada de firma (-Key, COPYLIGHTRAY_SIGNING_KEY o _privado\firma): $Key" }
+# si la clave está dentro del repositorio, git tiene que ignorarla (si no, se podría subir por error)
+$keyFull = (Resolve-Path $Key).Path
+if ($keyFull.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) {
+    git -C $root check-ignore -q -- $keyFull
+    if ($LASTEXITCODE -ne 0) { throw "La clave está dentro del repositorio y git NO la ignora: $keyFull" }
+    if (git -C $root ls-files -- $keyFull) { throw "La clave está agregada a git: $keyFull" }
+}
 $appVersion = [regex]::Match((Get-Content "$root\src\App.cs" -Raw), 'Version = "([^"]+)"').Groups[1].Value
 if ($appVersion -ne $Version) { throw "src\App.cs dice $appVersion y se pidió publicar $Version." }
 $notesEn = "$root\release-notes\v$Version.en.md"; $notesEs = "$root\release-notes\v$Version.es.md"
@@ -34,7 +41,8 @@ if (-not $NoBuild) {
 $out = Join-Path $root "dist\release\v$Version"
 if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 New-Item -ItemType Directory -Force $out | Out-Null
-Copy-Item "$root\dist\CopyLightRay.exe", "$root\dist\CopyLightRay-mac.zip", "$root\docs\CopyLightRay-User-Guide.pdf" $out
+& "$root\docs\build-guide.ps1" | Out-Null   # dist\CopyLightRay-User-Guide.pdf y .html (con las imágenes adentro)
+Copy-Item "$root\dist\CopyLightRay.exe", "$root\dist\CopyLightRay-mac.zip", "$root\dist\CopyLightRay-User-Guide.pdf" $out
 
 function Sha($f) { (Get-FileHash $f -Algorithm SHA256).Hash.ToLowerInvariant() }
 $files = 'CopyLightRay.exe', 'CopyLightRay-mac.zip', 'CopyLightRay-User-Guide.pdf'
