@@ -321,8 +321,9 @@ class RemoteEditor : Form
     void Rebuild()
     {
         Dictionary<string, object> b = Backend;
-        lblDesc.Text = b == null ? "" : Util.Str(b, "Description") + (Backends.IsOAuth(b)
-            ? L.T("   ·   Se autoriza en el navegador: al crear se abre una ventana de rclone.") : "");
+        lblDesc.Text = b == null ? "" : Util.Str(b, "Description") + (DriveSetup.IsDrive(Util.Str(b, "Name"))
+            ? L.T("   ·   Se autoriza en el navegador (scope drive.file = solo lo que suba CopyLightRay).")
+            : Backends.IsOAuth(b) ? L.T("   ·   Se autoriza en el navegador: al crear se abre una ventana de rclone.") : "");
         scroll.SuspendLayout();
         scroll.Controls.Clear();
         fields.Clear();
@@ -551,10 +552,41 @@ class RemoteEditor : Form
         btnSave.Enabled = false;
         Status(Kind.Busy, editing ? L.T("Guardando...") : L.T("Creando la conexión..."));
         bool oauth = Backends.IsOAuth(b) && !editing;
+        bool drive = oauth && DriveSetup.IsDrive(type);
+        string driveScope = DriveSetup.ScopeAll, ownId = null, ownSecret = null;
+        bool hasScope = false;
+        for (int i = 0; i + 1 < kv.Count; i += 2)
+        {
+            if (kv[i] == "scope" && kv[i + 1] != "") { driveScope = kv[i + 1]; hasScope = true; }
+            if (kv[i] == "client_id") ownId = kv[i + 1];
+            if (kv[i] == "client_secret") ownSecret = kv[i + 1];
+        }
+        if (drive) Status(Kind.Busy, L.T("Se abrió el navegador: elegí tu cuenta de Google y tocá «Permitir». Después volvé a esta ventana."));
         Task.Factory.StartNew(delegate
         {
             int code; string o, e = "";
-            if (oauth)
+            if (drive)
+            {
+                // Google Drive: el navegador y nada más (sin la consola de rclone)
+                string err;
+                string token = DriveSetup.Authorize(driveScope, ownId, ownSecret, null, out err);
+                if (token == null)
+                {
+                    Ui(delegate { btnSave.Enabled = true; Status(Kind.Error, L.T("No se completó el permiso de Google: ") + err); });
+                    return;
+                }
+                if (!hasScope) { a.Add("scope"); a.Add(driveScope); }
+                // el token sale del permiso de CopyLightRay: la conexión tiene que usar el mismo para renovarlo
+                if (string.IsNullOrEmpty(ownId) && DriveSetup.HasOwnClient)
+                {
+                    a.Add("client_id"); a.Add(GoogleClient.Id);
+                    a.Add("client_secret"); a.Add(GoogleClient.Secret);
+                }
+                a.Add("token"); a.Add(token);
+                a.Add("--non-interactive");
+                code = Util.Run(ConsoleMenu.JoinArgs(a), out o, out e, null);
+            }
+            else if (oauth)
             {
                 // necesita el navegador: se hace en una ventana de rclone visible
                 ProcessStartInfo psi = new ProcessStartInfo(ConsoleMenu.rclone, ConsoleMenu.JoinArgs(a));

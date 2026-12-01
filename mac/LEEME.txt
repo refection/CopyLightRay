@@ -1,4 +1,4 @@
-COPYLIGHTRAY 2.33 PARA MAC
+COPYLIGHTRAY 2.34 PARA MAC
 ======================
 Copiá, respaldá y sincronizá a la velocidad de tu red · USB · Red · FTP · Nube
 Creado por: Nicolas el Grande (Refection Engineer)

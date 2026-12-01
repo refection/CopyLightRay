@@ -1,4 +1,4 @@
-COPYLIGHTRAY 2.33 FOR MAC
+COPYLIGHTRAY 2.34 FOR MAC
 =====================
 Copy, back up and sync at the speed of your network · USB · LAN · FTP · Cloud
 Created by: Nicolas el Grande (Refection Engineer)

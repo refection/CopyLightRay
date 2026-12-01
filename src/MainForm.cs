@@ -112,10 +112,10 @@ class MainForm : Form
 
         flush = new Timer();
         flush.Interval = 250;
-        flush.Tick += delegate { FlushLog(); ShowConnecting(); };
+        flush.Tick += delegate { FlushLog(); ShowConnecting(); ShowSharingState(); };
         flush.Start();
 
-        Shown += delegate { LoadRemotes(delegate { CheckLastJob(); }); RunTestHooks(); CheckUpdates(); };
+        Shown += delegate { LoadRemotes(delegate { CheckLastJob(); }); RunTestHooks(); CheckUpdates(); StartAutoShare(); };
         FormClosing += OnClosing;
         SelectOp("copy");
         RefreshCommand();
@@ -169,20 +169,23 @@ class MainForm : Form
         right.Padding = new Padding(0, 8, 12, 0);
         right.BackColor = Theme.Header;
 
-        Button web = HeaderButton(L.T("Interfaz web"));
-        web.Click += delegate
+        // «Más»: lo que se usa poco (actualizar y la interfaz web de rclone), para que el encabezado entre en 1536 px
+        Button web = HeaderButton(L.T("Más ▾"));
+        ContextMenuStrip more = new ContextMenuStrip();
+        more.Font = Theme.Normal;
+        more.Items.Add(L.T("Actualizar conexiones y chequeos"), null, delegate { LoadRemotes(); src.Recheck(); dst.Recheck(); });
+        more.Items.Add(L.T("Interfaz web de rclone"), null, delegate
         {
             ProcessStartInfo psi = new ProcessStartInfo(ConsoleMenu.rclone, "rcd --rc-web-gui");
             psi.UseShellExecute = true;
             Process.Start(psi);
-        };
+        });
+        web.Click += delegate { more.Show(web, new Point(web.Width - more.PreferredSize.Width, web.Height)); };
         Button con = HeaderButton(L.T("Conexiones..."));
         con.Click += delegate
         {
             using (ConnectionsForm cf = new ConnectionsForm()) { cf.ShowDialog(this); if (cf.Changed) LoadRemotes(); }
         };
-        Button refresh = HeaderButton(L.T("Actualizar"));
-        refresh.Click += delegate { LoadRemotes(); src.Recheck(); dst.Recheck(); };
 
         Label admin = new Label();
         bool isAdmin = ConsoleMenu.IsAdmin();
@@ -193,11 +196,10 @@ class MainForm : Form
         admin.Text = isAdmin ? L.T("●  Administrador") : L.T("●  Sin administrador");
         admin.ForeColor = isAdmin ? Color.FromArgb(74, 222, 128) : Color.FromArgb(251, 191, 36);
         admin.AutoSize = true;
-        admin.Margin = new Padding(14, 7, 14, 0);
+        admin.Margin = new Padding(10, 7, 8, 0);
 
-        Tip(L.T("Abre la interfaz web de rclone en el navegador\n(explorador de archivos, montajes, estadísticas)."), web);
+        Tip(L.T("Volver a leer las conexiones y revisar origen y destino;\ny la interfaz web de rclone (explorador de archivos, montajes, estadísticas)."), web);
         Tip(L.T("Ver, crear, editar, probar o borrar conexiones\n(FTP, SFTP, S3, Google Drive, OneDrive...)."), con);
-        Tip(L.T("Vuelve a leer las conexiones y a revisar\norigen y destino."), refresh);
         Tip(isAdmin ? L.T("Corriendo como administrador: puede leer y escribir\ncarpetas protegidas del sistema.")
             : L.T("Sin permisos de administrador: algunas carpetas\nprotegidas pueden dar 'acceso denegado'."), admin);
         // en ventanas angostas el subtítulo se esconde para no pisar los botones
@@ -214,11 +216,19 @@ class MainForm : Form
         disc.FlatAppearance.BorderColor = Theme.Teal;
         disc.FlatAppearance.MouseOverBackColor = Color.FromArgb(15, 118, 110);
         disc.Click += delegate { OpenDiscovery(); };
+        discButton = disc;
         Tip(L.T("Conectar con otra PC de la misma red que tenga CopyLightRay:\ncompartir una carpeta de esta PC, o usar como origen o destino una carpeta de la otra.\nSin cables y sin configurar nada: solo un código."), disc);
+        Button tasks = HeaderButton(L.T("Mis tareas ▾"));
+        tasks.BackColor = Color.FromArgb(30, 64, 175);
+        tasks.ForeColor = Color.White;
+        tasks.FlatAppearance.BorderColor = Color.FromArgb(30, 64, 175);
+        tasks.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
+        tasks.Click += delegate { ShowTasksMenu(tasks); };
+        Tip(L.T("Tus tareas guardadas y las últimas que hiciste:\nun clic y queda todo listo (origen, destino, operación y opciones).\nTambién para guardar la tarea actual con un nombre."), tasks);
         right.Controls.Add(web);
+        right.Controls.Add(tasks);
         right.Controls.Add(disc);
         right.Controls.Add(con);
-        right.Controls.Add(refresh);
         right.Controls.Add(about);
         right.Controls.Add(support);
         // idioma: el botón muestra el OTRO idioma; al tocarlo se guarda y la ventana se vuelve a abrir
@@ -248,8 +258,8 @@ class MainForm : Form
         b.ForeColor = Theme.HeaderText;
         b.AutoSize = true;
         b.Height = 28;
-        b.Margin = new Padding(6, 0, 0, 0);
-        b.Padding = new Padding(8, 0, 8, 0);
+        b.Margin = new Padding(5, 0, 0, 0);
+        b.Padding = new Padding(5, 0, 5, 0);
         return b;
     }
 
@@ -283,6 +293,8 @@ class MainForm : Form
         dst.SubfolderChanged += delegate { RefreshCommand(); };
         src.NewRemoteRequested += delegate { NewRemoteFor(src); };
         dst.NewRemoteRequested += delegate { NewRemoteFor(dst); };
+        src.NewDriveRequested += delegate { NewDriveFor(src); };
+        dst.NewDriveRequested += delegate { NewDriveFor(dst); };
         Label arrow = new Label();
         arrow.Text = "➜";
         arrow.Font = new Font("Segoe UI Symbol", 20F);
@@ -683,23 +695,160 @@ class MainForm : Form
     {
         try
         {
-            Dictionary<string, object> j = lastJob != null && status == "descartada" ? lastJob : new Dictionary<string, object>();
-            if (status != "descartada")
-            {
-                j["srcRemote"] = src.RemoteName; j["srcPath"] = src.PathText;
-                j["dstRemote"] = dst.RemoteName; j["dstPath"] = dst.PathText; j["subfolder"] = dst.UseSubfolder;
-                j["op"] = op;
-                j["transfers"] = cbTransfers.Text; j["bw"] = cbBw.Text; j["retries"] = (int)nuRetries.Value;
-                j["checksum"] = chkChecksum.Checked; j["update"] = chkUpdate.Checked; j["log"] = chkLog.Checked;
-                j["include"] = tbInclude.Text; j["exclude"] = tbExclude.Text; j["extra"] = tbExtra.Text;
-                j["startedAt"] = startedAt.ToString("yyyy-MM-dd HH:mm");
-            }
+            Dictionary<string, object> j = lastJob != null && status == "descartada" ? lastJob : CurrentJob();
+            if (status != "descartada") j["startedAt"] = startedAt.ToString("yyyy-MM-dd HH:mm");
             j["status"] = status;
             j["updatedAt"] = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
             lastJob = j;
             File.WriteAllText(JobFile, Util.ToJson(j), Encoding.UTF8);
         }
         catch { } // no poder guardarla no debe frenar la copia
+    }
+
+    // Lo que está elegido ahora (para Retomar, Mis tareas y las recientes).
+    Dictionary<string, object> CurrentJob()
+    {
+        Dictionary<string, object> j = new Dictionary<string, object>();
+        j["srcRemote"] = src.RemoteName; j["srcPath"] = src.PathText;
+        j["dstRemote"] = dst.RemoteName; j["dstPath"] = dst.PathText; j["subfolder"] = dst.UseSubfolder;
+        j["op"] = op;
+        j["transfers"] = cbTransfers.Text; j["bw"] = cbBw.Text; j["retries"] = (int)nuRetries.Value;
+        j["checksum"] = chkChecksum.Checked; j["update"] = chkUpdate.Checked; j["log"] = chkLog.Checked;
+        j["include"] = tbInclude.Text; j["exclude"] = tbExclude.Text; j["extra"] = tbExtra.Text;
+        // otra PC por Discovery: qué PC (su clave) y qué carpeta, para volver a encontrarla
+        foreach (string side in new[] { "src", "dst" })
+        {
+            string r = side == "src" ? src.RemoteName : dst.RemoteName;
+            if (!Discovery.IsDiscoveryRemote(r)) continue;
+            if (Discovery.KeyOf.ContainsKey(r)) j[side + "Key"] = Discovery.KeyOf[r];
+            if (Discovery.FolderOf.ContainsKey(r)) j[side + "Folder"] = Discovery.FolderOf[r];
+        }
+        return j;
+    }
+
+    // ------------------------------------------------------------------ Mis tareas
+
+    void ShowTasksMenu(Control anchor)
+    {
+        ContextMenuStrip m = new ContextMenuStrip();
+        m.Font = Theme.Normal;
+        ToolStripMenuItem save = new ToolStripMenuItem(L.T("💾  Guardar esta tarea..."));
+        save.Enabled = !src.IsEmpty && !dst.IsEmpty && running == null;
+        save.Click += delegate { SaveCurrentTask(); };
+        m.Items.Add(save);
+        m.Items.Add(new ToolStripSeparator());
+
+        List<Dictionary<string, object>> saved = MyTasks.Saved();
+        m.Items.Add(Caption(L.T("GUARDADAS")));
+        if (saved.Count == 0) m.Items.Add(Caption(L.T("   (todavía ninguna: elegí origen y destino y tocá «Guardar esta tarea»)")));
+        for (int i = 0; i < saved.Count && i < 15; i++)
+        {
+            Dictionary<string, object> j = saved[i];
+            ToolStripMenuItem it = new ToolStripMenuItem("★  " + Util.Str(j, "name") + "     ·  " + OpName(Util.Str(j, "op")));
+            it.ToolTipText = MyTasks.RouteText(j);
+            it.Click += delegate { LoadTask(j, Util.Str(j, "name")); };
+            m.Items.Add(it);
+        }
+        List<Dictionary<string, object>> recent = MyTasks.Recent();
+        if (recent.Count > 0)
+        {
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(Caption(L.T("RECIENTES")));
+            foreach (Dictionary<string, object> j in recent)
+            {
+                Dictionary<string, object> jj = j;
+                ToolStripMenuItem it = new ToolStripMenuItem(OpName(Util.Str(j, "op")) + "   " + MyTasks.RouteText(j) + "   (" + MyTasks.When(Util.Str(j, "doneAt")) + ")");
+                it.Click += delegate { LoadTask(jj, null); };
+                m.Items.Add(it);
+            }
+        }
+        m.Items.Add(new ToolStripSeparator());
+        ToolStripMenuItem manage = new ToolStripMenuItem(L.T("Administrar mis tareas..."));
+        manage.Enabled = saved.Count > 0;
+        manage.Click += delegate
+        {
+            using (TasksForm f = new TasksForm(OpName))
+                if (f.ShowDialog(this) == DialogResult.OK && f.Chosen != null) LoadTask(f.Chosen, Util.Str(f.Chosen, "name"));
+        };
+        m.Items.Add(manage);
+        m.ShowItemToolTips = true;
+        m.Show(anchor, new Point(anchor.Width - m.PreferredSize.Width, anchor.Height));
+    }
+
+    static ToolStripItem Caption(string text)
+    {
+        ToolStripMenuItem c = new ToolStripMenuItem(text);
+        c.Enabled = false;
+        c.Font = Theme.Small;
+        return c;
+    }
+
+    void SaveCurrentTask()
+    {
+        string suggestion = OpName(op) + ": " + (src.IsRemote ? src.RemoteName : Path.GetFileName(src.PathText.TrimEnd('\\'))) + " → " +
+            (dst.IsRemote ? dst.RemoteName : Path.GetFileName(dst.PathText.TrimEnd('\\')));
+        using (NameDialog d = new NameDialog(L.T("Guardar tarea"), L.T("Nombre de la tarea (por ejemplo «Fotos del celular a Drive»):"), suggestion))
+        {
+            if (d.ShowDialog(this) != DialogResult.OK || d.Value == "") return;
+            if (MyTasks.Exists(d.Value) && MessageBox.Show(this, L.T("Ya hay una tarea «") + d.Value + L.T("». ¿Reemplazarla?"), App.Name,
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            MyTasks.Save(d.Value, CurrentJob());
+            lblState.ForeColor = Theme.Green;
+            lblState.Text = L.T("✓ Tarea guardada: «") + d.Value + L.T("». La encontrás en Mis tareas.");
+        }
+    }
+
+    // Carga una tarea guardada o reciente (name = null: reciente). Si usa otra PC vinculada, la reconecta antes.
+    void LoadTask(Dictionary<string, object> j, string name)
+    {
+        if (j == null || running != null) return;
+        EnsureDiscovery(j, delegate
+        {
+            ApplyFields(j);
+            lblState.ForeColor = Theme.Blue;
+            lblState.Text = (name != null ? L.T("Tarea «") + name + L.T("» cargada") : L.T("Tarea reciente cargada")) +
+                L.T(". Revisá origen, destino y opciones y tocá INICIAR.");
+        });
+    }
+
+    // Las conexiones a otra PC (Discovery) no sobreviven al cierre del programa: con una PC vinculada se
+    // reconecta sola (sin código); si no, se pide conectar desde Discovery.
+    void EnsureDiscovery(Dictionary<string, object> j, Action then)
+    {
+        List<KnownPc> todo = new List<KnownPc>();
+        foreach (string side in new[] { "src", "dst" })
+        {
+            string r = Util.Str(j, side + "Remote");
+            if (!Discovery.IsDiscoveryRemote(r) || Discovery.IsDefined(r)) continue;
+            KnownPc k = Linked.ForRemote(r, Util.Str(j, side + "Folder"), Util.Str(j, side + "Key"));
+            if (k == null)
+            {
+                Alert(L.T("Esta tarea usa una carpeta de otra PC (") + r.Substring(4).ToUpperInvariant() +
+                    L.T(") que no está vinculada. Conectala desde Discovery ⇄ con el código (dejá tildado «Recordar esta PC» para la próxima) y volvé a cargar la tarea."), MessageBoxIcon.Information);
+                OpenDiscovery();
+                return;
+            }
+            if (!todo.Exists(x => x.Remote == k.Remote)) todo.Add(k);
+        }
+        if (todo.Count == 0) { then(); return; }
+        lblState.ForeColor = Theme.Teal;
+        lblState.Text = L.T("Buscando ") + todo[0].Pc + L.T(" (PC vinculada) en la red...");
+        Task.Factory.StartNew(delegate
+        {
+            string err = null;
+            foreach (KnownPc k in todo) { err = Linked.Reconnect(k, 7000); if (err != null) break; }
+            BeginInvoke((Action)delegate
+            {
+                if (err != null)
+                {
+                    lblState.ForeColor = Theme.Amber;
+                    lblState.Text = err;
+                    Alert(err, MessageBoxIcon.Information);
+                    return;
+                }
+                LoadRemotes(delegate { then(); });
+            });
+        });
     }
 
     void CheckLastJob()
@@ -734,14 +883,18 @@ class MainForm : Form
     bool ApplyJob(Dictionary<string, object> j)
     {
         if (j == null || running != null) return false;
-        // una conexión de Discovery no sobrevive al cierre del programa: hay que volver a conectar
-        foreach (string k in new[] { "srcRemote", "dstRemote" })
-            if (Discovery.IsDiscoveryRemote(Util.Str(j, k)) && Environment.GetEnvironmentVariable("RCLONE_CONFIG_" + Util.Str(j, k).ToUpperInvariant() + "_TYPE") == null)
-            {
-                Alert(L.T("Esta tarea usaba una carpeta de otra PC (Discovery). Volvé a conectar desde Discovery ⇄ con el código nuevo y después tocá Retomar: lo ya copiado no se repite."), MessageBoxIcon.Information);
-                OpenDiscovery();
-                return false;
-            }
+        // una conexión de Discovery no sobrevive al cierre del programa: se reconecta (PC vinculada) o se pide
+        EnsureDiscovery(j, delegate
+        {
+            ApplyFields(j);
+            lblState.ForeColor = Theme.Amber;
+            lblState.Text = L.T("Tarea cargada. Esperá los chequeos de origen y destino y tocá INICIAR: sigue desde donde quedó.");
+        });
+        return true;
+    }
+
+    void ApplyFields(Dictionary<string, object> j)
+    {
         src.SetLocation(Util.Str(j, "srcRemote"), Util.Str(j, "srcPath"));
         dst.SetLocation(Util.Str(j, "dstRemote"), Util.Str(j, "dstPath"));
         // tareas viejas no tienen la casilla: se respetan como eran (contenido suelto en el destino)
@@ -758,10 +911,7 @@ class MainForm : Form
         tbInclude.Text = Util.Str(j, "include");
         tbExclude.Text = Util.Str(j, "exclude");
         tbExtra.Text = Util.Str(j, "extra");
-        lblState.ForeColor = Theme.Amber;
-        lblState.Text = L.T("Tarea cargada. Esperá los chequeos de origen y destino y tocá INICIAR: sigue desde donde quedó.");
         RefreshCommand();
-        return true;
     }
 
     // ------------------------------------------------------------------ versiones nuevas
@@ -802,15 +952,42 @@ class MainForm : Form
 
     void OpenDiscovery()
     {
+        OpenDiscovery(false);
+    }
+
+    void OpenDiscovery(bool minimized)
+    {
         if (discovery != null && !discovery.IsDisposed)
         {
+            if (minimized) return;
             if (discovery.WindowState == FormWindowState.Minimized) discovery.WindowState = FormWindowState.Normal;
             discovery.Activate();
             return;
         }
         discovery = new DiscoveryForm(UseDiscovered);
         discovery.StartPosition = FormStartPosition.CenterParent;
+        if (minimized) discovery.WindowState = FormWindowState.Minimized;
         discovery.Show(this);
+    }
+
+    // «Compartir esta carpeta al abrir CopyLightRay» (por ejemplo, la PC donde se guardan los respaldos)
+    void StartAutoShare()
+    {
+        if (Array.IndexOf(testArgs, "--png") >= 0 && Array.IndexOf(testArgs, "--compartir-al-abrir") < 0) return;
+        if (!Linked.AutoShare || !Directory.Exists(Linked.LastFolder)) return;
+        OpenDiscovery(true);
+        discovery.AutoShare();
+    }
+
+    Button discButton;
+
+    // el botón de Discovery avisa si esta PC está compartiendo (aunque la ventana esté minimizada)
+    void ShowSharingState()
+    {
+        if (discButton == null) return;
+        bool on = discovery != null && !discovery.IsDisposed && discovery.Sharing;
+        string t = on ? L.T("Discovery ⇄  ● compartiendo") : L.T("Discovery ⇄");
+        if (discButton.Text != t) discButton.Text = t;
     }
 
     // La carpeta de otra PC (ya conectada) queda elegida como origen o destino.
@@ -863,6 +1040,26 @@ class MainForm : Form
             if (ed.ShowDialog(this) != DialogResult.OK || ed.CreatedName == null) return;
             string name = ed.CreatedName;
             LoadRemotes(delegate { p.SetLocation(name, ""); });
+        }
+    }
+
+    // Google Drive con el asistente simple (navegador, sin consola).
+    void NewDriveFor(LocationPanel p)
+    {
+        using (DriveConnectForm f = new DriveConnectForm())
+        {
+            f.ShowDialog(this);
+            if (f.CreatedName == null) return;
+            string name = f.CreatedName, result = f.ResultText;
+            LoadRemotes(delegate
+            {
+                p.SetLocation(name, "");
+                if (result != null)
+                {
+                    lblState.ForeColor = result.StartsWith("✓") ? Theme.Green : Theme.Amber;
+                    lblState.Text = result;
+                }
+            });
         }
     }
 
@@ -977,6 +1174,10 @@ class MainForm : Form
             // temporales de una copia cortada (apagón): rclone los reutiliza, no son archivos "de más"
             a.Add("--exclude"); a.Add("*.{{[0-9a-f]{8}}}.partial");
         }
+        // Google Docs/Sheets no son archivos de verdad (no tienen tamaño ni checksum): al comparar o sincronizar
+        // en los dos sentidos se saltean; al copiar desde Drive se bajan convertidos a Word/Excel.
+        if ((op == "bisync" || op == "check") && (DriveSetup.IsDrive(src.RemoteType) || DriveSetup.IsDrive(dst.RemoteType)))
+            a.Add("--drive-skip-gdocs");
         int n = Transfers;
         if (op == "check") { a.Add("--checkers"); a.Add(n.ToString()); }
         else
@@ -1183,6 +1384,7 @@ class MainForm : Form
         running = p;
         gotStats = false;
         lastChecks = 0; copiedNew = 0; copiedReplaced = 0; lock (conflictFiles) conflictFiles.Clear();
+        lock (shownHints) shownHints.Clear();
         bisyncNeedsResync = false;
         bisyncSafetyAbort = false;
         // que nada en segundo plano compita con la copia por conexiones al servidor
@@ -1327,7 +1529,16 @@ class MainForm : Form
         else if (friendly.StartsWith(L.T("Copiado")) || friendly.StartsWith(L.T("Movido")) || friendly.StartsWith(L.T("Guardado"))) c = Color.FromArgb(134, 239, 172);
         else if (friendly.StartsWith(L.T("Se "))) c = Color.FromArgb(147, 197, 253);
         Append(time + (obj != "" ? obj + "   " : "") + friendly, c);
+        // errores propios de Google Drive: la explicación una sola vez por tipo
+        if (level == "error" || level == "critical" || level == "warning")
+        {
+            string why = DriveSetup.Explain(msg);
+            if (why != null) lock (shownHints) if (!shownHints.Add(why)) why = null;
+            if (why != null) Append("      ↳ " + why, Color.FromArgb(251, 191, 36));
+        }
     }
+
+    readonly HashSet<string> shownHints = new HashSet<string>();
 
     // Mensajes de rclone en castellano; null = ruido que no se muestra.
     string Translate(string msg)
@@ -1404,6 +1615,12 @@ class MainForm : Form
         string name = m.Contains(" - ") ? System.IO.Path.GetFileName(m.Substring(m.LastIndexOf(" - ") + 3).TrimEnd('\\', '/')) : "";
         if (m.StartsWith("- WARNING New or changed in both paths"))
         { text = L.T("CONFLICTO   ") + name + L.T(" cambió en los dos lados"); return true; }
+        if (m.StartsWith("Empty current Path1 listing") || m.StartsWith("Empty current Path2 listing"))
+        {
+            text = L.T("Se frenó por seguridad: el ") + Side(m.Contains("Path1") ? "Path1" : "Path2") +
+                L.T(" está vacío (¿se desconectó, se borró o no se montó?). Sincronizar así borraría todo del otro lado. No se cambió nada.");
+            return true;
+        }
         System.Text.RegularExpressions.Match x = reSide.Match(m);
         if (x.Success)
         {
@@ -1560,6 +1777,8 @@ class MainForm : Form
         if (op == "check" && combinedFile != null && File.Exists(combinedFile)) ShowCheckReport();
         if (!(chkDry.Checked && op != "check") && op != "check")
             SaveJob(stopRequested ? "cancelada" : code == 0 ? "terminada" : "con errores");
+        // queda en Mis tareas › Recientes (las simulaciones no)
+        if (!(chkDry.Checked && op != "check") && !stopRequested) MyTasks.AddRecent(CurrentJob());
         if (chkLog.Checked) SaveLog();
         FlushLog();
         if (testArgs != null && Array.IndexOf(testArgs, "--png") >= 0) TestCapture();
@@ -1847,6 +2066,11 @@ class MainForm : Form
                 if (sSim != null) cbTransfers.Text = sSim;
                 if (Arg("--bw") != null) cbBw.Text = Arg("--bw");
                 if (Array.IndexOf(testArgs, "--retomar") >= 0 && resumeBar.Visible) { ApplyJob(lastJob); resumeBar.Visible = false; }
+                // --cargar-reciente / --cargar-tarea nombre: como elegirla en Mis tareas (reconecta PCs vinculadas)
+                if (Array.IndexOf(testArgs, "--cargar-reciente") >= 0) { List<Dictionary<string, object>> r = MyTasks.Recent(); if (r.Count > 0) LoadTask(r[0], null); }
+                if (Arg("--cargar-tarea") != null)
+                    foreach (Dictionary<string, object> s in MyTasks.Saved()) if (Util.Str(s, "name") == Arg("--cargar-tarea")) LoadTask(s, Arg("--cargar-tarea"));
+                if (Arg("--guardar-tarea") != null) { MyTasks.Save(Arg("--guardar-tarea"), CurrentJob()); }
                 if (Array.IndexOf(testArgs, "--dry") >= 0) chkDry.Checked = true;
                 return;
             }
@@ -1958,7 +2182,11 @@ class MainForm : Form
     void TestWindow(string which)
     {
         Hide();
-        Form w = which == "apoyar" ? (Form)new SupportForm() : which == "legal" ? (Form)new LegalForm() : new AboutForm();
+        Form w = which == "apoyar" ? (Form)new SupportForm() : which == "legal" ? (Form)new LegalForm()
+            : which == "drive" ? (Form)new DriveConnectForm() : which == "tailscale" ? (Form)new TailscaleSetupForm()
+            : which == "vinculadas" ? (Form)new LinkedForm() : which == "tareas" ? (Form)new TasksForm(OpName)
+            : which == "nombre" ? (Form)new NameDialog(L.T("Guardar tarea"), L.T("Nombre de la tarea (por ejemplo «Fotos del celular a Drive»):"), "Copiar: Fotos → gdrive")
+            : new AboutForm();
         w.StartPosition = FormStartPosition.Manual;
         w.Location = new Point(-20000, -20000);
         w.Show();

@@ -6,7 +6,7 @@ using System.Reflection;
 static class App
 {
     public const string Name = "CopyLightRay";
-    public const string Version = "2.33";
+    public const string Version = "2.34";
     public const string Author = "Refection Engineer";
     public const string CreatedBy = "Nicolas el Grande";
     public const string ContactEmail = "refection.engineer@gmail.com";

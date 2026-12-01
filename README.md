@@ -25,7 +25,10 @@ CopyLightRay was born from a real need: backing up a whole phone (≈128 GB) to 
 
 - **Six operations** — Copy, Backup with history (old versions kept in `_versiones`), Clone (mirror), **two-way Sync**, Move and Verify.
 - **Anywhere to anywhere** — disks, USB drives, network shares, FTP/SFTP (including phones), NAS (SMB), WebDAV and 60+ cloud services (S3, Google Drive, OneDrive, Dropbox…). A form is generated for every rclone backend.
-- **Discovery** — connect two PCs on the same network with an 8-character code. No shared folders, accounts or setup. Encrypted (SFTP), verified against impostors, local network only.
+- **Google Drive with one button** — sign in in the browser, no console. With *only what CopyLightRay uploads* access it can't see the rest of your Drive.
+- **My tasks** — save a task with a name and repeat it with one click; the last 8 runs stay under *Recent*.
+- **Discovery** — connect two PCs on the same network with an 8-character code. No shared folders, accounts or setup. Encrypted (SFTP), verified against impostors. With **Remember this PC** the code is typed only once, and saved tasks reconnect by themselves.
+- **Over the internet** — with [Tailscale](https://tailscale.com) (free) two PCs in different homes connect as if they were on the same network, encrypted end to end.
 - **Safe by default** — read/write/free-space checks before starting, dry run, confirmation before anything that deletes, safety stop when a sync would delete more than half of one side.
 - **Pause, cancel and resume after a power cut** — what was already copied is never copied again.
 - **Save any task as a `.bat`** to repeat it with a double-click.
@@ -63,8 +66,9 @@ openssl dgst -sha256 -verify release-signing-key.pub.pem -signature SHA256SUMS.t
 ## Security
 
 - **Updates.** The app downloads `copylightray-update.json` and its signature from the latest release and only trusts it if the RSA signature is valid for the public key built into the program. The private key is kept offline, outside GitHub, so even someone with access to this account could not announce a fake version. The app only opens the official release page; it never downloads or runs anything by itself.
-- **Discovery.** Each PC has its own SFTP server key. The LAN announcement carries that key and a proof derived from the one-time code (PBKDF2-SHA1, 200,000 iterations + HMAC-SHA256), so a PC that does not know the code cannot pass itself off as another. The client checks the proof before connecting and then pins the exact key (`host_keys`), so the password is never sent to an impostor. Read-only shares refuse writes and deletes; sharing stops after 10 failed attempts. Windows Firewall rules are limited to the app's own programs, ports 47100–47120 and the local subnet, require confirmation on public networks, and are removed when the window or the program closes (leftovers from a crash are removed at the next start).
-- **Privacy.** No telemetry, no accounts, no ads. The only network request the app makes on its own is the optional daily update check.
+- **Discovery.** Each PC has its own SFTP server key. The LAN announcement carries that key and a proof derived from the one-time code (PBKDF2-SHA1, 200,000 iterations + HMAC-SHA256), so a PC that does not know the code cannot pass itself off as another. The client checks the proof before connecting and then pins the exact key (`host_keys`), so the password is never sent to an impostor. **Linked PCs** get in with their own RSA key (like SSH), only to the folder they were linked to and only while it is shared; the link request is signed with the code, and a linked PC is recognized by its server key, never by its name. Read-only shares refuse writes and deletes; sharing stops after 10 failed attempts. Windows Firewall rules are limited to the app's own programs, ports 47100–47120 and the local subnet (plus the private Tailscale range 100.64.0.0/10 when Tailscale is installed), require confirmation on public networks, and are removed when the window or the program closes (leftovers from a crash are removed at the next start).
+- **Google Drive.** CopyLightRay uses its own Google OAuth client and, by default, the `drive.file` scope: it can only see files it created. The token stays in your rclone configuration on your PC; files go directly between your PC and Google.
+- **Privacy.** No telemetry, no accounts, no ads. The only network request the app makes on its own is the optional daily update check. See [PRIVACY.md](PRIVACY.md).
 
 Found a security problem? Please write to **refection.engineer@gmail.com** — see [SECURITY.md](SECURITY.md).
 

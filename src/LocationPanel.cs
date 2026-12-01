@@ -16,6 +16,8 @@ class LocItem
     public override string ToString()
     {
         if (Name == "+") return L.T("+  Crear una conexión nueva...");
+        if (Name == "+drive") return L.T("+  Google Drive...");
+        if (Type == "drive") return Name + ":   (Google Drive)";
         if (Discovery.IsDiscoveryRemote(Name)) return Name + ":   (" + L.T("otra PC · Discovery") + ")";
         return Name == "" ? L.T("Esta PC (disco, USB, red)") : Name + ":   (" + Type + ")";
     }
@@ -30,6 +32,7 @@ class LocationPanel : CardPanel
     public event EventHandler PathChanged;   // para refrescar el comando
     public event EventHandler ChecksChanged; // para refrescar espacio y botón Iniciar
     public event EventHandler NewRemoteRequested;
+    public event EventHandler NewDriveRequested;
     int lastIndex;
 
     ComboBox cbLoc;
@@ -100,11 +103,13 @@ class LocationPanel : CardPanel
         cbLoc.Margin = new Padding(0, 4, 8, 0);
         cbLoc.SelectedIndexChanged += delegate
         {
-            if (Loc != null && Loc.Name == "+")
+            if (Loc != null && (Loc.Name == "+" || Loc.Name == "+drive"))
             {
                 // vuelve a lo que estaba y pide crear la conexión
+                bool drive = Loc.Name == "+drive";
                 cbLoc.SelectedIndex = lastIndex;
-                if (NewRemoteRequested != null) BeginInvoke((Action)delegate { NewRemoteRequested(this, EventArgs.Empty); });
+                EventHandler h = drive ? NewDriveRequested : NewRemoteRequested;
+                if (h != null) BeginInvoke((Action)delegate { h(this, EventArgs.Empty); });
                 return;
             }
             if (cbLoc.SelectedIndex == lastIndex && tbPath.Text != "") return;
@@ -222,6 +227,8 @@ class LocationPanel : CardPanel
             cbLoc.Items.Add(r);
             if (r.Name == keep) sel = cbLoc.Items.Count - 1;
         }
+        LocItem drive = new LocItem(); drive.Name = "+drive"; drive.Type = "";
+        cbLoc.Items.Add(drive);
         LocItem add = new LocItem(); add.Name = "+"; add.Type = "";
         cbLoc.Items.Add(add);
         lastIndex = -1;

@@ -14,8 +14,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("CopyLightRay")]
 [assembly: AssemblyProduct("CopyLightRay")]
 [assembly: AssemblyDescription("Menu guiado para rclone (copiar, sincronizar, FTP, SFTP, S3...)")]
-[assembly: AssemblyVersion("2.33.0.0")]
-[assembly: AssemblyFileVersion("2.33.0.0")]
+[assembly: AssemblyVersion("2.34.0.0")]
+[assembly: AssemblyFileVersion("2.34.0.0")]
 
 static class ConsoleMenu
 {
@@ -359,6 +359,8 @@ static class ConsoleMenu
     internal static string ExplainError(string e, string name)
     {
         string l = e.ToLowerInvariant();
+        string drive = DriveSetup.Explain(e);
+        if (drive != null) return drive;
         if (l.Contains("invalidaccesskeyid")) return L.T("La Access Key no existe en AWS (se borró o se rotó). Cargá una nueva.");
         if (l.Contains("signaturedoesnotmatch")) return L.T("La Secret Access Key es incorrecta.");
         if (l.Contains("accessdenied") || l.Contains("statuscode: 403"))

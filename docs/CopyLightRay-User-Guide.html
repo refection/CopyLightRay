@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>CopyLightRay 2.33 — Installation and User Guide</title>
+<title>CopyLightRay 2.34 — Installation and User Guide</title>
 <style>
   @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
   :root { --ink:#0f172a; --muted:#475569; --line:#cbd5e1; --blue:#2563eb; --green:#16a34a; --amber:#d97706; --red:#dc2626; --teal:#0d9488; --purple:#7c3aed; --soft:#f1f5f9; }
@@ -44,7 +44,7 @@
 
 <section class="cover">
   <img src="img/logo.png" alt="CopyLightRay logo">
-  <h1>CopyLightRay 2.33</h1>
+  <h1>CopyLightRay 2.34</h1>
   <div class="tag">Copy, back up and sync at the speed of your network<br>USB · LAN · FTP · Cloud</div>
   <h2 style="border:none;margin:0">Installation and User Guide</h2>
   <p class="meta" style="margin-top:28px">Created by: Nicolas el Grande (Refection Engineer) · free software (MIT) · uses rclone v1.75.2</p>
@@ -67,8 +67,9 @@
     <li>Verify: finding differences</li>
     <li>Two-way Sync</li>
     <li>Resuming after a power cut</li>
-    <li>Connections (FTP, phone, NAS, cloud)</li>
-    <li>Discovery: two PCs on the same network</li>
+    <li>My tasks: saved and recent tasks</li>
+    <li>Connections (FTP, phone, NAS, Google Drive, cloud)</li>
+    <li>Discovery: two PCs on the same network or over the internet</li>
     <li>Saving a task as a .bat file</li>
     <li>Taking it to another PC</li>
     <li>Language</li>
@@ -122,7 +123,7 @@
 <figure><img src="img/01-main-window.png" alt="Main window"><figcaption>Main window: source and destination already chosen and checked (green dots).</figcaption></figure>
 <table>
   <tr><th style="width:26%">Area</th><th>What it does</th></tr>
-  <tr><td><b>Header</b></td><td>Name, version and author. <b>● Administrator</b> shows it is running with full rights. Buttons: <b>Español</b> (change language), <b>Support ☕</b>, <b>About</b>, <b>Refresh</b> (reload connections and recheck), <b>Connections…</b>, <b>Discovery ⇄</b> (another PC on the same network, section 14), <b>Web interface</b> (rclone's own web UI in the browser).</td></tr>
+  <tr><td><b>Header</b></td><td>Name, version and author. <b>● Administrator</b> shows it is running with full rights. Buttons: <b>Español</b> (change language), <b>Support ☕</b>, <b>About</b>, <b>Connections…</b>, <b>Discovery ⇄</b> (another PC on the same network or over the internet, section 15; it shows <b>● sharing</b> while this PC shares a folder), <b>My tasks ▾</b> (saved and recent tasks, section 13) and <b>More ▾</b> (reload connections and recheck; rclone's own web UI in the browser).</td></tr>
   <tr><td><b>SOURCE / DESTINATION</b></td><td>Where the files come from and where they go, with automatic checks (section 6).</td></tr>
   <tr><td><b>What do you want to do?</b></td><td>The six operations (section 7). Hover over a card to see a full explanation.</td></tr>
   <tr><td><b>Options</b></td><td>Files at a time, max speed, retries, dry run, filters… (section 8).</td></tr>
@@ -196,7 +197,18 @@
 <figure><img src="img/05-resume-banner.png" alt="Resume banner"><figcaption>After an interruption, a banner offers to resume the last task.</figcaption></figure>
 <p>CopyLightRay remembers the last task. If it was interrupted (power cut, restart, program closed, cancelled or finished with errors), a yellow banner appears on the next start. <b>Resume</b> loads the same source, destination and options; press START and it continues: <b>files that were already copied are not copied again</b>, and a file that was half-copied is redone safely (rclone writes to a temporary file and only renames it when complete, so the destination never contains a broken file).</p>
 
-<h2>13. Connections (FTP, phone, NAS, cloud)</h2>
+<h2>13. My tasks: saved and recent tasks</h2>
+<figure><img src="img/16-my-tasks.png" alt="My tasks"><figcaption>My tasks: give a task a name once and repeat it with one click.</figcaption></figure>
+<p>New in 2.34. CopyLightRay remembers your tasks so you never have to set up source, destination and options from scratch again. <b>My tasks ▾</b> in the header opens a menu with:</p>
+<ul>
+  <li><b>Save this task…</b> — stores the current source, destination, operation and options under a name you choose (for example <i>Phone photos to Google Drive</i>).</li>
+  <li><b>Saved</b> — your named tasks. One click loads everything; check it and press START.</li>
+  <li><b>Recent</b> — the last 8 tasks you ran (dry runs and cancelled runs are not added), so yesterday's backup is one click away even if you never saved it.</li>
+  <li><b>Manage my tasks…</b> — load, rename or delete saved tasks. Deleting a task never touches any file.</li>
+</ul>
+<p>If a task uses a folder of another PC through Discovery and that PC is <b>linked</b> (section 15), loading the task finds that PC on the network and reconnects by itself, without a code — as long as the other PC is sharing that folder. Tasks are stored in <code>Documents\CopyLightRay\mis-tareas.json</code>.</p>
+
+<h2>14. Connections (FTP, phone, NAS, Google Drive, cloud)</h2>
 <p><b>Connections…</b> opens the list of your connections with <b>New connection</b>, <b>Edit</b>, <b>Test selected</b>, <b>Test all</b> and <b>Delete</b>.</p>
 <ul>
   <li><b>New connection</b> builds the form automatically for any of rclone's ~70 types (FTP, SFTP, SMB, S3, WebDAV, Google Drive, OneDrive, Dropbox…) with <b>all</b> their options. Empty fields use rclone's defaults; passwords are hidden and stored obscured. Advanced options appear with a checkbox. Browser-authorized services (Google Drive, OneDrive…) open an authorization window.</li>
@@ -211,9 +223,24 @@
   <li>Keep the phone screen on and disable battery saving for the FTP app: phones may stop the server when the screen locks.</li>
 </ol>
 <div class="note">Large files (videos) transfer at full Wi-Fi speed. Thousands of tiny files (e.g. messaging app images) are slower because each file needs its own request; on Android 11+ the <code>Android/media</code> folder is also much slower to access for FTP apps.</div>
+<h3>Google Drive</h3>
+<figure><img src="img/15-google-drive.png" alt="Connect Google Drive"><figcaption>Google Drive with one button: choose what CopyLightRay may access and sign in in the browser.</figcaption></figure>
+<p>New in 2.34. In the SOURCE or DESTINATION list choose <b>+ Google Drive…</b>. Give the connection a name (<code>gdrive</code> by default), choose what CopyLightRay may access and click <b>Connect with Google</b>. Your browser opens: choose your Google account and click <b>Allow</b>. CopyLightRay never sees your password; the window closes by itself when the connection works, and if something fails it stays open and says why.</p>
+<ul>
+  <li><b>Only what CopyLightRay uploads</b> (recommended for backups) — CopyLightRay can't see the rest of your Drive. If someone ever got your connections file, they still couldn't read your other Drive files. You can back up to Drive and restore from there.</li>
+  <li><b>My whole Google Drive</b> — to download or sync files that are already in Drive. Google shows <i>"Google hasn't verified this app"</i> for this broad permission (verifying it requires a paid security audit); if you trust it, click <b>Advanced › Go to CopyLightRay</b>.</li>
+</ul>
+<p>Every operation works with Drive: Copy, Backup with history, Clone, Sync ⇄, Move and Verify. Things worth knowing:</p>
+<ul>
+  <li>Files deleted on Drive by Clone, Move or Sync go to the <b>Drive trash</b>, so they can be recovered for 30 days.</li>
+  <li>Google Docs, Sheets and Slides are not real files: when copying <i>from</i> Drive they are downloaded as Word/Excel/PowerPoint; Sync and Verify skip them.</li>
+  <li>Google allows uploading up to <b>750 GB per day</b> per account. If you reach it, CopyLightRay says so; run the task again the next day and it continues where it stopped.</li>
+  <li>Drive allows two files with the same name in the same folder (a PC doesn't). If that happens, CopyLightRay explains which one to rename at drive.google.com.</li>
+  <li>To remove the permission: your Google account › Security › Third-party connections › CopyLightRay.</li>
+</ul>
 
-<h2>14. Discovery: two PCs on the same network</h2>
-<p>New in 2.33. Copy between two computers on the same Wi-Fi or cable network with no shared folders, no accounts and nothing to configure: CopyLightRay must be open on both, and you only type a code.</p>
+<h2>15. Discovery: two PCs on the same network or over the internet</h2>
+<p>New in 2.33, extended in 2.34. Copy between two computers on the same Wi-Fi or cable network with no shared folders, no accounts and nothing to configure: CopyLightRay must be open on both, and you only type a code. With <b>Remember this PC</b> you type it only once, and with Tailscale it also works between two homes.</p>
 <figure><img src="img/10-discovery-share.png" alt="Sharing a folder"><figcaption>On the PC that has the files: share a folder and read the code.</figcaption></figure>
 <h3>On the PC that shares a folder</h3>
 <ol>
@@ -234,37 +261,58 @@
   <li>Click <b>Use as SOURCE</b> (copy from the other PC to this one) or <b>Use as DESTINATION</b> (copy from this PC to the other one; only if it shares with read and write).</li>
   <li>The main window now has the other PC on one side. The other side must be <b>This PC</b> (or another location of yours): CopyLightRay doesn't let both sides be the same PC, because nothing would move between the two computers. Choose the other side and any operation — Copy, Backup, Clone, Sync ⇄, Move or Verify — and click START. Pause, resume, the log and the summary work as usual.</li>
 </ol>
-<figure><img src="img/12-discovery-copy-finished.png" alt="Copy from the other PC finished"><figcaption>The folder of the other PC used as SOURCE: 12 files copied over the local network.</figcaption></figure>
+<figure><img src="img/12-discovery-copy-finished.png" alt="Copy from the other PC finished"><figcaption>The folder of the other PC used as SOURCE, copied over the local network.</figcaption></figure>
+<h3>Linked PCs: the code only once</h3>
+<figure><img src="img/14-discovery-linked.png" alt="Linked PC, no code"><figcaption>Next time: the linked PC appears with a ★ and connects without a code.</figcaption></figure>
+<p>New in 2.34. Leave <b>Remember this PC (next time, no code)</b> ticked when you connect with the code. If the PC that shares allows it (<b>Allow the other PC to be linked</b>, on by default), both PCs remember each other:</p>
+<ul>
+  <li>From then on, whenever that PC shares <b>the same folder</b>, it appears in the list with a <b>★</b>: select it and click <b>Connect</b> with the code box empty.</li>
+  <li>Saved and recent tasks (section 13) that use that folder reconnect by themselves when you load them.</li>
+  <li>On the PC that keeps the files (for example the one that receives the backups), tick <b>Share this folder when CopyLightRay opens</b>: it starts sharing by itself, minimized, every time the program opens. The <b>Discovery ⇄</b> button shows <b>● sharing</b>.</li>
+  <li><b>Linked PCs…</b> lists who can get into this PC without a code and which PCs this one remembers; <b>Remove access</b> or <b>Forget</b> at any time. Removing access takes effect the next time the folder is shared.</li>
+</ul>
+<figure><img src="img/18-linked-pcs.png" alt="Linked PCs"><figcaption>Linked PCs: who can get in without a code, and which PCs this one remembers.</figcaption></figure>
+<p>How it works: the linked PC gets in with its own key (like SSH), only to the folder it was linked to, and only while that folder is being shared. The link request is signed with the code, so only someone who knew the code can create it, and the PC is recognized by its server key, never by its name — another PC with the same name and folder is not taken for it. A link created now is used from the next time the folder is shared (this time the code keeps working).</p>
+
+<h3>Over the internet (Tailscale)</h3>
+<figure><img src="img/17-internet-tailscale.png" alt="Connect over the internet"><figcaption>Before sending you to install Tailscale, CopyLightRay explains what it is and why it's safe.</figcaption></figure>
+<p>New in 2.34. To reach a PC in another home or at the office, CopyLightRay uses <b>Tailscale</b>, a free service (for personal use) that creates a private, encrypted network only between your own devices. Click <b>Is the other PC far away? Connect over the internet…</b> in Discovery: a window explains it, and <b>Download Tailscale</b> opens the official page (tailscale.com) — CopyLightRay never downloads or installs anything by itself.</p>
+<ol>
+  <li>Install Tailscale on <b>both</b> PCs and sign in with the <b>same account</b> (Google, Microsoft or GitHub).</li>
+  <li>Open Discovery on both. The line under the list shows <b>Internet (Tailscale): N devices online</b>.</li>
+  <li>Share and connect exactly as on the local network: the shared folder appears in the list with network <b>Internet</b>. The code, the impostor checks and linking work the same way.</li>
+</ol>
+<div class="note">Speed depends on both internet connections (usually the upload speed of the PC that sends). Tailscale connects the two PCs directly whenever possible; files travel encrypted end to end and Tailscale can't see them.</div>
 <h3>Security</h3>
 <ul>
   <li>The connection uses <b>SFTP</b> (encrypted FTP). The 8-character code is the password; it is random and changes every time sharing starts. After 10 failed attempts, sharing stops by itself.</li>
   <li><b>No impostors.</b> Each PC has its own server key. Its announcement carries the key and a proof made with the code, so a PC that doesn't know the code can't pass itself off as the real one (for example, by copying its name). Before sending anything, the other PC checks that proof with the code you typed; then it accepts only that exact key. If something doesn't match, it stops and says so — nothing is sent. Both screens show the same short <b>key fingerprint</b> (e.g. <code>giKo-hdWd</code>) so you can compare them.</li>
   <li>Only the shared folder is visible — never the rest of the PC. With <b>Read only</b> the other PC cannot write or delete even if it tries.</li>
-  <li>As administrator, CopyLightRay opens the Windows Firewall only for its own programs, only on ports 47100–47120 and only for the <b>local network</b> (not the internet), and removes those rules when the Discovery window or the program closes. If the program was closed by force, leftover rules are removed the next time it starts.</li>
-  <li>Nothing is saved: the connection is not added to your connections and disappears when CopyLightRay closes. If CopyLightRay closes unexpectedly, the sharing server closes with it.</li>
+  <li>As administrator, CopyLightRay opens the Windows Firewall only for its own programs, only on ports 47100–47120 and only for the <b>local network</b> (plus your private Tailscale network if Tailscale is installed — never the open internet), and removes those rules when the Discovery window or the program closes. If the program was closed by force, leftover rules are removed the next time it starts.</li>
+  <li>The connection is not added to your connections and disappears when CopyLightRay closes; only linked PCs are remembered (their public key and folder, in <code>Documents\CopyLightRay\discovery\vinculadas.json</code>). If CopyLightRay closes unexpectedly, the sharing server closes with it.</li>
 </ul>
 <figure><img src="img/13-discovery-public-network.png" alt="Public network warning"><figcaption>On a public network (café, airport, hotel) Discovery stays off unless you confirm that you trust the network.</figcaption></figure>
 <p><b>Public networks.</b> If Windows marks the network as <b>Public</b>, Discovery shows a warning and stays off on that network. Sharing there needs an explicit confirmation (<b>Use it on this network anyway…</b>); use it only on networks you trust.</p>
-<div class="note"><b>Not in the list?</b> Some networks (guest Wi-Fi, "AP isolation", corporate networks) block the announcements. Type the IP shown under the code on the other PC in <b>Other PC's IP</b> and connect the same way: CopyLightRay asks that IP directly and runs the same checks. Both PCs must be on the same network. Discovery is in the Windows version; a Discovery connection can't be saved as a .bat because the code changes every time.</div>
+<div class="note"><b>Not in the list?</b> Some networks (guest Wi-Fi, "AP isolation", corporate networks) block the announcements. Type the IP shown under the code on the other PC in <b>Other PC's IP</b> and connect the same way: CopyLightRay asks that IP directly and runs the same checks. Both PCs must be on the same network (or on the same Tailscale network). Discovery is in the Windows version; a Discovery connection can't be saved as a .bat because the code changes every time — save it in <b>My tasks</b> instead.</div>
 
-<h2>15. Saving a task as a .bat file</h2>
+<h2>16. Saving a task as a .bat file</h2>
 <p><b>Save .bat</b> stores the current task in the program's folder (e.g. <code>CopyLightRay-copy-Photos-20261201-0930.bat</code>). Double-click it to repeat the task without opening the window. It finds rclone next to itself or where CopyLightRay prepared it on that PC, so it also works when you carry the folder to another computer. <b>Copy command</b> puts the exact rclone command on the clipboard.</p>
 
-<h2>16. Taking it to another PC</h2>
+<h2>17. Taking it to another PC</h2>
 <p><code>CopyLightRay.exe</code> alone is enough. To bring your connections, put a copy of <code>rclone.conf</code> <b>next to the .exe</b> (portable mode: console menu → option 9 → P). That file contains your credentials — keep it private. Logs, reports and the resume task stay on each PC.</p>
 
-<h2>17. Language</h2>
+<h2>18. Language</h2>
 <figure><img src="img/09-main-window-spanish.png" alt="Spanish interface"><figcaption>The same window in Spanish.</figcaption></figure>
 <p>CopyLightRay is in <b>English by default</b>. The header button (<b>Español</b> / <b>English</b>) switches the whole interface; the choice is remembered. In the console menu and on Mac it is option 16.</p>
 
-<h2>18. Console menu and command line</h2>
+<h2>19. Console menu and command line</h2>
 <ul>
   <li><b>Console menu:</b> Connections… → <i>Console menu…</i>, or run <code>CopyLightRay.exe --consola</code>. Numbered options for every operation, connections, the full rclone wizard, the web interface and a free rclone command.</li>
   <li><code>CopyLightRay.exe --licencias</code> shows the legal notice and licenses.</li>
   <li><code>CopyLightRay.exe --lang es</code> / <code>--lang en</code> opens in that language once.</li>
 </ul>
 
-<h2>19. Tips and troubleshooting</h2>
+<h2>20. Tips and troubleshooting</h2>
 <table>
   <tr><th style="width:34%">Situation</th><th>What to do</th></tr>
   <tr><td>"Windows protected your PC"</td><td>More info → Run anyway (the program is not digitally signed).</td></tr>
@@ -278,7 +326,7 @@
   <tr><td>Sync says the paths are too long</td><td>Use folders with shorter paths (Windows limit of 255 characters per name).</td></tr>
 </table>
 
-<h2>20. Support, About and licenses</h2>
+<h2>21. Support, About and licenses</h2>
 <div class="two">
   <figure><img src="img/06-support.png" alt="Support window"><figcaption>Support ☕ — optional contributions in USDT.</figcaption></figure>
   <figure><img src="img/07-about.png" alt="About window"><figcaption>About — version, author and licenses.</figcaption></figure>
@@ -292,7 +340,7 @@
 <p>Each release on GitHub includes <code>SHA256SUMS.txt</code> (the SHA-256 of every file) and its signature <code>SHA256SUMS.txt.sig</code>. In PowerShell, <code>Get-FileHash .\CopyLightRay.exe</code> must show the same value as the list. To check the signature: <code>openssl dgst -sha256 -verify release-signing-key.pub.pem -signature SHA256SUMS.txt.sig SHA256SUMS.txt</code> → <i>Verified OK</i>. The public key is in the repository (<code>docs/release-signing-key.pub.pem</code>).</p>
 <p><b>Licenses:</b> CopyLightRay is MIT licensed, © 2026 Refection Engineer, provided "as is", without warranty. It includes <b>rclone</b> (https://rclone.org), MIT licensed, © 2012 Nick Craig-Wood. CopyLightRay is not affiliated with or endorsed by the rclone project.</p>
 
-<h2>21. Legal notice</h2>
+<h2>22. Legal notice</h2>
 <figure style="max-width:70%"><img src="img/08-legal-notice.png" alt="Legal notice"><figcaption>The legal notice is accepted once, on first use.</figcaption></figure>
 <div class="danger">
   <p><b>Free software, "as is".</b> CopyLightRay is provided free of charge, without warranty of any kind.</p>
@@ -302,6 +350,6 @@
   <p>The full text is in <code>LEGAL-NOTICE.txt</code> and in <b>About</b>.</p>
 </div>
 
-<p style="margin-top:24px;color:#475569;font-size:9pt">CopyLightRay 2.33 · Installation and User Guide · Nicolas el Grande (Refection Engineer) · refection.engineer@gmail.com · December 2026</p>
+<p style="margin-top:24px;color:#475569;font-size:9pt">CopyLightRay 2.34 · Installation and User Guide · Nicolas el Grande (Refection Engineer) · refection.engineer@gmail.com · December 2026</p>
 </body>
 </html>

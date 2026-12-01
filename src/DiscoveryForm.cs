@@ -1,4 +1,4 @@
-// Ventana del modo Discovery: a la izquierda, compartir una carpeta de esta PC; a la derecha, las PCs de la
+﻿// Ventana del modo Discovery: a la izquierda, compartir una carpeta de esta PC; a la derecha, las PCs de la
 // red que están compartiendo, para usar su carpeta como origen o destino. Ver Discovery.cs.
 using System;
 using System.Collections.Generic;
@@ -14,6 +14,8 @@ class DiscoveryForm : Form
 
     TextBox tbFolder, tbIp, tbCode;
     RadioButton rbRead, rbWrite;
+    CheckBox chkAllowLink, chkAutoShare, chkRemember;
+    LinkLabel lnkLinked, lnkNet;
     Button btnShare, btnBrowse, btnConnect, btnUseSrc, btnUseDst;
     Label lblFw, lblCodeCaption, lblCode, lblShareInfo, lblSearch, lblConn;
     ListBox activity;
@@ -51,7 +53,7 @@ class DiscoveryForm : Form
         title.AutoSize = true;
         title.Location = new Point(0, 0);
         Label intro = new Label();
-        intro.Text = L.T("Abrí CopyLightRay en las dos PCs. En una, compartí una carpeta; en la otra, elegila de la lista y escribí el código. Sin cables, sin configurar nada.");
+        intro.Text = L.T("Abrí CopyLightRay en las dos PCs. En una, compartí una carpeta; en la otra, elegila de la lista y escribí el código. Con «Recordar esta PC», la próxima vez entra sola. Lejos de casa: por internet con Tailscale.");
         intro.ForeColor = Theme.Muted;
         intro.AutoSize = true;
         intro.MaximumSize = new Size(960, 0);
@@ -106,7 +108,7 @@ class DiscoveryForm : Form
         note.Dock = DockStyle.Fill;
         note.ForeColor = Theme.Muted;
         note.TextAlign = ContentAlignment.MiddleLeft;
-        note.Text = L.T("Usa SFTP (FTP cifrado). No se guarda nada: el código cambia cada vez y la conexión dura mientras la otra PC siga compartiendo.");
+        note.Text = L.T("Usa SFTP (FTP cifrado). El código cambia cada vez; las PCs vinculadas entran con su propia clave, solo a la carpeta vinculada, y se pueden quitar cuando quieras.");
         bottom.Controls.Add(note);
         bottom.Controls.Add(close);
 
@@ -115,8 +117,8 @@ class DiscoveryForm : Form
         Controls.Add(top);
         Controls.Add(bottom);
         Util.Fit(this);
-        Size = new Size(Util.Px(1010), Util.Px(640));
-        MinimumSize = new Size(Util.Px(900), Util.Px(600));
+        Size = new Size(Util.Px(1010), Util.Px(720));
+        MinimumSize = new Size(Util.Px(900), Util.Px(680));
 
         Shown += delegate { StartNetwork(); };
         FormClosing += OnClosing;
@@ -182,11 +184,39 @@ class DiscoveryForm : Form
         rbWrite = new RadioButton();
         rbWrite.Text = L.T("Leer y escribir  ·  esta PC es el DESTINO");
         rbWrite.AutoSize = true;
-        rbWrite.Margin = new Padding(0, 0, 0, 10);
+        rbWrite.Margin = new Padding(0, 0, 0, 4);
         tips.SetToolTip(rbRead, L.T("La otra PC puede copiar desde esta carpeta, pero no puede cambiar ni borrar nada."));
         tips.SetToolTip(rbWrite, L.T("La otra PC puede copiar hacia esta carpeta, y también cambiar o borrar archivos\n(por ejemplo con Clonar, Mover o Sincronizar). Usalo solo con PCs de confianza."));
         b.Controls.Add(rbRead);
         b.Controls.Add(rbWrite);
+
+        // memoria: lo último que se compartió, y si se permite vincular
+        chkAllowLink = new CheckBox();
+        chkAllowLink.Text = L.T("Permitir que la otra PC quede vinculada (después entra sin código)");
+        chkAllowLink.AutoSize = true;
+        chkAllowLink.Margin = new Padding(0, 2, 0, 0);
+        tips.SetToolTip(chkAllowLink, L.T("Si la otra PC tilda «Recordar esta PC», queda autorizada para ESTA carpeta:\nla próxima vez que la compartas, entra sin el código. Se puede quitar en «PCs vinculadas»."));
+        chkAutoShare = new CheckBox();
+        chkAutoShare.Text = L.T("Compartir esta carpeta al abrir CopyLightRay");
+        chkAutoShare.AutoSize = true;
+        chkAutoShare.Margin = new Padding(0, 0, 0, 0);
+        tips.SetToolTip(chkAutoShare, L.T("Al abrir el programa, empieza a compartir sola (Discovery queda minimizado).\nIdeal para la PC donde se guardan los respaldos: las PCs vinculadas se conectan solas."));
+        lnkLinked = new LinkLabel();
+        lnkLinked.AutoSize = true;
+        lnkLinked.Margin = new Padding(0, 2, 0, 8);
+        lnkLinked.LinkClicked += delegate { using (LinkedForm f = new LinkedForm()) f.ShowDialog(this); RefreshLinkedLabel(); RefreshPeers(); };
+        tips.SetToolTip(lnkLinked, L.T("Ver y quitar las PCs vinculadas (las que pueden entrar sin código y las que esta PC recuerda)."));
+        b.Controls.Add(chkAllowLink);
+        b.Controls.Add(chkAutoShare);
+        b.Controls.Add(lnkLinked);
+        tbFolder.Text = Linked.LastFolder;
+        rbWrite.Checked = Linked.LastWrite;
+        rbRead.Checked = !rbWrite.Checked;
+        chkAllowLink.Checked = Linked.AllowLinking;
+        chkAutoShare.Checked = Linked.AutoShare;
+        chkAutoShare.CheckedChanged += delegate { SaveShareSettings(); };
+        chkAllowLink.CheckedChanged += delegate { if (share != null) share.AllowLinking = chkAllowLink.Checked; SaveShareSettings(); };
+        RefreshLinkedLabel();
 
         btnShare = new Button();
         btnShare.Width = 210;
@@ -225,7 +255,7 @@ class DiscoveryForm : Form
 
         activity = new ListBox();
         activity.Width = 440;
-        activity.Height = 96;
+        activity.Height = 80;
         activity.IntegralHeight = false;
         activity.Font = Theme.Small;
         activity.BorderStyle = BorderStyle.FixedSingle;
@@ -250,13 +280,15 @@ class DiscoveryForm : Form
         peers.Width = 440;
         peers.Height = 150;
         peers.Columns.Add(L.T("Equipo"), 112);
-        peers.Columns.Add("IP", 104);
-        peers.Columns.Add(L.T("Carpeta"), 112);
-        peers.Columns.Add(L.T("Permiso"), 106);
+        peers.Columns.Add("IP", 96);
+        peers.Columns.Add(L.T("Carpeta"), 92);
+        peers.Columns.Add(L.T("Permiso"), 68);
+        peers.Columns.Add(L.T("Red"), 70);
         peers.SelectedIndexChanged += delegate
         {
             Peer p = Selected();
             if (p != null) tbIp.Text = Discovery.ShownIp(p.Ip) + (p.Port != Discovery.FirstPort ? ":" + p.Port : "");
+            ShowCodeHint();
         };
         peers.DoubleClick += delegate { tbCode.Focus(); };
         tips.SetToolTip(peers, L.T("Elegí la PC y escribí el código que muestra su pantalla."));
@@ -265,9 +297,18 @@ class DiscoveryForm : Form
         lblSearch = new Label();
         lblSearch.ForeColor = Theme.Muted;
         lblSearch.AutoSize = true;
-        lblSearch.Margin = new Padding(0, 4, 0, 10);
+        lblSearch.Margin = new Padding(0, 4, 0, 2);
         lblSearch.Text = L.T("Buscando en la red...");
         b.Controls.Add(lblSearch);
+
+        // por internet: Tailscale
+        lnkNet = new LinkLabel();
+        lnkNet.AutoSize = true;
+        lnkNet.MaximumSize = new Size(440, 0);
+        lnkNet.Margin = new Padding(0, 0, 0, 8);
+        lnkNet.LinkClicked += delegate { NetClicked(); };
+        b.Controls.Add(lnkNet);
+        ShowNetState(null);
 
         FlowLayoutPanel r1 = Row();
         tbIp = new TextBox();
@@ -294,10 +335,18 @@ class DiscoveryForm : Form
         tips.SetToolTip(tbCode, L.T("El código de 8 caracteres que muestra la otra PC."));
         b.Controls.Add(r2);
 
+        chkRemember = new CheckBox();
+        chkRemember.Text = L.T("Recordar esta PC (la próxima vez, sin código)");
+        chkRemember.AutoSize = true;
+        chkRemember.Checked = true;
+        chkRemember.Margin = new Padding(130, 4, 0, 0);
+        tips.SetToolTip(chkRemember, L.T("Queda vinculada a esa carpeta: las tareas guardadas se vuelven a conectar solas\ncuando la otra PC la comparte. La otra PC tiene que permitirlo."));
+        b.Controls.Add(chkRemember);
+
         lblConn = new Label();
         lblConn.AutoSize = true;
         lblConn.MaximumSize = new Size(440, 0);
-        lblConn.Margin = new Padding(0, 10, 0, 10);
+        lblConn.Margin = new Padding(0, 8, 0, 8);
         b.Controls.Add(lblConn);
 
         FlowLayoutPanel r3 = Row();
@@ -449,8 +498,123 @@ class DiscoveryForm : Form
 
         tick = new Timer();
         tick.Interval = 1000;
-        tick.Tick += delegate { Expire(); };
+        tick.Tick += delegate { Expire(); if (++tsTicks % 6 == 1) SweepTailscale(); };
         tick.Start();
+    }
+
+    // ------------------------------------------------------------------ por internet (Tailscale)
+
+    int tsTicks;
+    volatile bool sweeping;
+
+    // Los avisos por broadcast no cruzan internet: a cada equipo de la red de Tailscale se le pregunta directo.
+    void SweepTailscale()
+    {
+        if (sweeping || NoListen) return;
+        sweeping = true;
+        Task.Factory.StartNew(delegate
+        {
+            Tailscale.State s = Tailscale.Status();
+            Ui(delegate { ShowNetState(s); });
+            if (s.Running)
+            {
+                List<TsPeer> list = new List<TsPeer>(s.Peers);
+                Parallel.ForEach(list, new ParallelOptions { MaxDegreeOfParallelism = 8 }, delegate (TsPeer t)
+                {
+                    if (!t.Online) return;
+                    for (int port = Discovery.FirstPort; port <= Discovery.FirstPort + 3; port++)
+                    {
+                        Peer p = Discovery.Probe(t.Ip, port, 700);
+                        if (p != null) Ui(delegate { OnPeer(p); });
+                    }
+                });
+            }
+            sweeping = false;
+        });
+    }
+
+    void ShowNetState(Tailscale.State s)
+    {
+        if (lnkNet == null) return;
+        if (s == null || !Tailscale.Installed)
+        {
+            lnkNet.Text = L.T("¿La otra PC está lejos? Conectar por internet...");
+            lnkNet.LinkArea = new LinkArea(0, lnkNet.Text.Length);
+            if (s == null) return;
+        }
+        else if (!s.Running)
+        {
+            lnkNet.Text = L.T("Tailscale está instalado pero no conectado: abrilo e iniciá sesión.");
+            lnkNet.LinkArea = new LinkArea(0, lnkNet.Text.Length);
+        }
+        else
+        {
+            int on = 0;
+            foreach (TsPeer t in s.Peers) if (t.Online) on++;
+            lnkNet.Text = L.T("Internet (Tailscale): ") + on + (on == 1 ? L.T(" equipo conectado") : L.T(" equipos conectados")) +
+                (s.SelfIp != null ? L.T("  ·  esta PC: ") + s.SelfIp : "");
+            lnkNet.LinkArea = new LinkArea(0, 0);
+        }
+        tips.SetToolTip(lnkNet, L.T("Con Tailscale (gratis), dos PCs en distintas casas se ven como si estuvieran en la misma red,\ncifrado de punta a punta. Las que comparten aparecen en la lista con «Internet»."));
+    }
+
+    void NetClicked()
+    {
+        if (!Tailscale.Installed) { using (TailscaleSetupForm f = new TailscaleSetupForm()) f.ShowDialog(this); return; }
+        Tailscale.OpenApp();
+    }
+
+    // ------------------------------------------------------------------ PCs vinculadas
+
+    // ¿Esta PC de la lista es una que esta PC recuerda? (misma clave de servidor y misma carpeta)
+    static KnownPc KnownFor(Peer p)
+    {
+        return p == null ? null : Linked.Find(p.KeyBlob, p.Folder);
+    }
+
+    void ShowCodeHint()
+    {
+        KnownPc k = KnownFor(Selected());
+        if (k != null && tbCode.Text == "")
+        {
+            lblConn.ForeColor = Theme.Teal;
+            lblConn.Text = L.T("★ PC vinculada: tocá Conectar, no hace falta el código.");
+        }
+        else if (lblConn.ForeColor == Theme.Teal) lblConn.Text = "";
+    }
+
+    void RefreshLinkedLabel()
+    {
+        int a = Linked.Allowed().Count, k = Linked.Known().Count;
+        lnkLinked.Text = L.T("PCs vinculadas: ") + a + L.T(" pueden entrar acá · ") + k + L.T(" recordadas...");
+    }
+
+    void SaveShareSettings()
+    {
+        Linked.SaveShareSettings(tbFolder.Text.Trim().Trim('"'), rbWrite.Checked, chkAllowLink.Checked, chkAutoShare.Checked);
+    }
+
+    // Al abrir CopyLightRay con «Compartir al abrir»: empieza a compartir sola si la red no es pública.
+    public void AutoShare()
+    {
+        int tries = 0;
+        Timer t = new Timer();
+        t.Interval = 500;
+        t.Tick += delegate
+        {
+            tries++;
+            if (lblFw.Text == L.T("Preparando el Firewall de Windows...") && tries < 40) return; // que termine la detección
+            t.Stop();
+            if (share != null || !Directory.Exists(tbFolder.Text.Trim())) return;
+            if (isPublic && !publicConfirmed)
+            {
+                AddActivity(DateTime.Now.ToString("HH:mm:ss") + "  " + L.T("No se compartió solo: estás en una red pública."), true);
+                WindowState = FormWindowState.Normal;
+                return;
+            }
+            StartShare(true);
+        };
+        t.Start();
     }
 
     void OnPeer(Peer p)
@@ -470,7 +634,7 @@ class DiscoveryForm : Form
     {
         List<string> gone = new List<string>();
         foreach (KeyValuePair<string, Peer> kv in found)
-            if ((DateTime.Now - kv.Value.LastSeen).TotalSeconds > 6) gone.Add(kv.Key);
+            if ((DateTime.Now - kv.Value.LastSeen).TotalSeconds > (Tailscale.IsTailscaleIp(kv.Value.Ip) ? 20 : 6)) gone.Add(kv.Key);
         foreach (string k in gone) found.Remove(k);
         if (gone.Count > 0) RefreshPeers();
     }
@@ -482,12 +646,23 @@ class DiscoveryForm : Form
         peers.Items.Clear();
         foreach (Peer p in found.Values)
         {
-            ListViewItem it = new ListViewItem(new[] { p.Pc, Discovery.ShownIp(p.Ip), p.Folder, p.ReadOnly ? L.T("Solo leer") : L.T("Leer y escribir") });
+            bool known = KnownFor(p) != null;
+            ListViewItem it = new ListViewItem(new[] { (known ? "★ " : "") + p.Pc, Discovery.ShownIp(p.Ip), p.Folder,
+                p.ReadOnly ? L.T("Solo leer") : L.T("Leer y escribir"), Tailscale.IsTailscaleIp(p.Ip) ? L.T("Internet") : L.T("Local") });
+            if (known) it.ForeColor = Theme.Teal;
             it.Tag = p;
             peers.Items.Add(it);
             if (p.Key == sel) it.Selected = true;
         }
         if (sel == null && peers.Items.Count == 1) peers.Items[0].Selected = true;
+        else if (sel == null)
+        {
+            // varias PCs: si una sola es vinculada (la clave recordada), esa (una copia del nombre no lo es)
+            ListViewItem only = null;
+            foreach (ListViewItem it in peers.Items)
+                if (KnownFor(it.Tag as Peer) != null) { if (only == null) only = it; else { only = null; break; } }
+            if (only != null) only.Selected = true;
+        }
         peers.EndUpdate();
         lblSearch.Text = found.Count == 0 ? L.T("Buscando en la red...")
             : found.Count == 1 ? L.T("1 PC compartiendo en la red.") : found.Count + L.T(" PCs compartiendo en la red.");
@@ -513,22 +688,32 @@ class DiscoveryForm : Form
 
     void StartShare()
     {
+        StartShare(false);
+    }
+
+    // auto: «Compartir al abrir» (ya se confirmó cuando se activó; queda minimizado)
+    void StartShare(bool auto)
+    {
         string folder = tbFolder.Text.Trim().Trim('"');
         if (folder == "" || !Directory.Exists(folder))
         {
-            MessageBox.Show(this, L.T("Elegí una carpeta que exista en esta PC."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!auto) MessageBox.Show(this, L.T("Elegí una carpeta que exista en esta PC."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
-        if (!ConfirmPublic()) return; // red pública: solo con confirmación explícita
-        if (rbWrite.Checked && MessageBox.Show(this,
+        if (!auto && !ConfirmPublic()) return; // red pública: solo con confirmación explícita
+        if (!auto && rbWrite.Checked && MessageBox.Show(this,
                 L.T("Con «Leer y escribir», la otra PC puede cambiar y borrar archivos de:\n\n") + folder +
                 L.T("\n\nCompartila solo con una PC de confianza. ¿Seguir?"), Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
             return;
+        SaveShareSettings();
         share = new Share();
         share.Folder = folder;
         share.ReadOnly = rbRead.Checked;
+        share.AllowLinking = chkAllowLink.Checked;
         share.Activity += delegate (string text, bool error) { Ui(delegate { AddActivity(text, error); }); };
         share.Stopped += delegate { Ui(delegate { if (share != null) StopShare(null); }); };
+        share.Paired += delegate { Ui(delegate { RefreshLinkedLabel(); }); };
+        if (auto) WindowState = FormWindowState.Minimized;
         string err = share.Start();
         if (err != null)
         {
@@ -560,6 +745,8 @@ class DiscoveryForm : Form
     {
         bool on = share != null;
         tbFolder.Enabled = btnBrowse.Enabled = rbRead.Enabled = rbWrite.Enabled = !on;
+        int allowed = 0;
+        if (on) foreach (AllowedPc a in Linked.Allowed()) if (string.Equals(a.Path.TrimEnd('\\'), share.Folder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) allowed++;
         btnShare.Text = on ? L.T("Dejar de compartir") : L.T("Empezar a compartir");
         btnShare.BackColor = on ? Theme.Red : Theme.Green;
         tips.SetToolTip(btnShare, on ? L.T("Corta el acceso de la otra PC y cierra el puerto.")
@@ -568,7 +755,8 @@ class DiscoveryForm : Form
         lblCode.Text = on ? share.Code : "";
         lblShareInfo.Text = on
             ? L.T("Esta PC: ") + Discovery.PcName + "  ·  IP " + Discovery.LocalIps() + (share.Port != Discovery.FirstPort ? "  ·  " + L.T("puerto ") + share.Port : "") +
-              "\n" + L.T("Huella de la clave: ") + ShortFingerprint(HostKey.PublicBlob)
+              "\n" + L.T("Huella de la clave: ") + ShortFingerprint(HostKey.PublicBlob) +
+              (allowed > 0 ? "  ·  " + allowed + (allowed == 1 ? L.T(" PC vinculada entra sin código") : L.T(" PCs vinculadas entran sin código")) : "")
             : L.T("Esta PC: ") + Discovery.PcName + "  ·  IP " + Discovery.LocalIps();
     }
 
@@ -581,6 +769,14 @@ class DiscoveryForm : Form
         {
             lblConn.ForeColor = Theme.Amber;
             lblConn.Text = L.T("Elegí una PC de la lista o escribí su IP.");
+            return;
+        }
+        // PC vinculada elegida de la lista y sin código escrito: entra con la clave de esta PC
+        Peer chosen = Selected();
+        KnownPc known = KnownFor(chosen);
+        if (tbCode.Text.Trim() == "" && known != null && ipText == Discovery.ShownIp(chosen.Ip) + (chosen.Port != Discovery.FirstPort ? ":" + chosen.Port : ""))
+        {
+            ConnectLinked(chosen, known);
             return;
         }
         if (!Discovery.ValidCode(tbCode.Text))
@@ -610,6 +806,7 @@ class DiscoveryForm : Form
         if (sel != null && sel.Ip == ip && sel.Port == port) candidates.Add(sel);
         foreach (Peer p in found.Values) if (p.Ip == ip && p.Port == port && !candidates.Contains(p)) candidates.Add(p);
         string code = tbCode.Text;
+        bool remember = chkRemember.Checked;
 
         btnConnect.Enabled = btnUseSrc.Enabled = btnUseDst.Enabled = false;
         lblConn.ForeColor = Theme.Muted;
@@ -642,26 +839,36 @@ class DiscoveryForm : Form
             bool readOnly = peer.ReadOnly;
             string remote = Discovery.RemoteNameFor(peer.Pc);
             Ui(delegate { lblConn.Text = L.T("Conectando con ") + name + "..."; });
+            // si ya estaba recordada con otra conexión (ej: la PC cambió de nombre), se sigue usando esa
+            KnownPc before = Linked.Find(peer.KeyBlob, peer.Folder);
+            if (before != null) remote = before.Remote;
             Discovery.Define(remote, ip, port, code, peer.KeyBlob);
             string o, e;
             int rc = Util.Run("lsf --max-depth 1 " + remote + ":" + Util.Timeouts, out o, out e, null);
+            // «Recordar esta PC»: se pide la vinculación (firmada con el código) y, si la otra PC acepta, se anota
+            string pairNote = "";
+            if (rc == 0 && remember)
+            {
+                string perr = Linked.RequestPair(peer, code);
+                if (perr == null)
+                {
+                    KnownPc k = new KnownPc();
+                    k.Pc = peer.Pc; k.Key = peer.KeyBlob; k.Folder = peer.Folder; k.Ip = ip; k.Port = port;
+                    k.Remote = remote; k.ReadOnly = peer.ReadOnly; k.Net = Tailscale.IsTailscaleIp(ip) ? "tailscale" : "lan";
+                    Linked.Remember(k);
+                    pairNote = "\n" + L.T("★ Quedó vinculada: la próxima vez que comparta «") + peer.Folder + L.T("», entra sin código.");
+                }
+                else pairNote = "\n" + L.T("No quedó vinculada: ") + perr;
+            }
             Ui(delegate
             {
                 btnConnect.Enabled = true;
                 if (rc == 0)
                 {
-                    connectedRemote = remote;
-                    connectedName = name + (peer != null && peer.Folder != "" ? " · " + peer.Folder : "");
-                    connectedReadOnly = readOnly;
-                    if (peer != null && peer.Folder != "" && peer.Folder.IndexOfAny(Path.GetInvalidFileNameChars()) < 0) Discovery.FolderOf[remote] = peer.Folder;
-                    else Discovery.FolderOf.Remove(remote);
-                    int items = o.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Length;
-                    lblConn.ForeColor = Theme.Green;
-                    lblConn.Text = L.T("✓ Conectado con ") + connectedName + "  (" + items + (items == 1 ? L.T(" elemento") : L.T(" elementos")) + ")" +
-                        (readOnly ? L.T(". Solo lectura: se puede usar como ORIGEN.") : ".") +
-                        "\n" + L.T("PC verificada con el código · huella ") + ShortFingerprint(peer.KeyBlob);
-                    btnUseSrc.Enabled = true;
-                    btnUseDst.Enabled = !readOnly;
+                    Connected(remote, name, peer, readOnly, o,
+                        L.T("PC verificada con el código · huella ") + ShortFingerprint(peer.KeyBlob) + pairNote);
+                    RefreshLinkedLabel();
+                    RefreshPeers();
                 }
                 else
                 {
@@ -669,6 +876,52 @@ class DiscoveryForm : Form
                     lblConn.ForeColor = Theme.Red;
                     lblConn.Text = Why(e);
                 }
+            });
+        });
+    }
+
+    void Connected(string remote, string name, Peer peer, bool readOnly, string listing, string detail)
+    {
+        connectedRemote = remote;
+        connectedName = name + (peer != null && peer.Folder != "" ? " · " + peer.Folder : "");
+        connectedReadOnly = readOnly;
+        if (peer != null && peer.Folder != "" && peer.Folder.IndexOfAny(Path.GetInvalidFileNameChars()) < 0) Discovery.FolderOf[remote] = peer.Folder;
+        else Discovery.FolderOf.Remove(remote);
+        int items = (listing ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Length;
+        lblConn.ForeColor = Theme.Green;
+        lblConn.Text = L.T("✓ Conectado con ") + connectedName + "  (" + items + (items == 1 ? L.T(" elemento") : L.T(" elementos")) + ")" +
+            (readOnly ? L.T(". Solo lectura: se puede usar como ORIGEN.") : ".") + "\n" + detail;
+        btnUseSrc.Enabled = true;
+        btnUseDst.Enabled = !readOnly;
+    }
+
+    // PC vinculada: sin código. rclone solo acepta la clave de servidor recordada (si otra PC copia el nombre, no entra).
+    void ConnectLinked(Peer peer, KnownPc k)
+    {
+        btnConnect.Enabled = btnUseSrc.Enabled = btnUseDst.Enabled = false;
+        lblConn.ForeColor = Theme.Muted;
+        lblConn.Text = L.T("Conectando con ") + peer.Pc + L.T(" (PC vinculada)...");
+        Task.Factory.StartNew(delegate
+        {
+            Discovery.DefineWithKey(k.Remote, peer.Ip, peer.Port, k.Key);
+            string o, e;
+            int rc = Util.Run("lsf --max-depth 1 " + k.Remote + ":" + Util.Timeouts, out o, out e, null);
+            if (rc == 0) Linked.UpdateAddress(k.Key, k.Folder, peer.Ip, peer.Port, Tailscale.IsTailscaleIp(peer.Ip) ? "tailscale" : "lan");
+            Ui(delegate
+            {
+                btnConnect.Enabled = true;
+                if (rc == 0)
+                {
+                    Connected(k.Remote, peer.Pc, peer, peer.ReadOnly, o, L.T("★ PC vinculada (sin código) · huella ") + ShortFingerprint(k.Key));
+                    return;
+                }
+                Discovery.Forget(k.Remote);
+                lblConn.ForeColor = Theme.Red;
+                string l = (e ?? "").ToLowerInvariant();
+                lblConn.Text = l.Contains("unable to authenticate") || l.Contains("no supported methods")
+                    ? L.T("Esa PC no te tiene vinculada para esta carpeta (la quitó, o se vinculó en esta sesión y todavía no volvió a compartir). Escribí el código que muestra su pantalla.")
+                    : Why(e);
+                tbCode.Focus();
             });
         });
     }
@@ -767,7 +1020,7 @@ class DiscoveryForm : Form
             if (ipPort != null && ticks == 8) { peers.SelectedItems.Clear(); tbIp.Text = ipPort; }
             if (connectedRemote != null || (lblConn.ForeColor == Theme.Red && lblConn.Text != "")) { t.Stop(); done(lblConn.Text); return; }
             if (ticks > 60) { t.Stop(); done("TIMEOUT: " + lblSearch.Text + " / " + lblConn.Text); return; }
-            if ((ipPort == null || ticks >= 8) && btnConnect.Enabled && tbIp.Text != "" && lblConn.Text == "") Connect();
+            if ((ipPort == null || ticks >= 8) && btnConnect.Enabled && tbIp.Text != "" && (lblConn.Text == "" || lblConn.ForeColor == Theme.Teal)) Connect();
         };
         t.Start();
     }

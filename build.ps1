@@ -66,6 +66,21 @@ $cscArgs = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/codep
 if ($Test) { $cscArgs += '/define:NOADMIN_TEST' }
 $cscArgs += (Get-ChildItem (Join-Path $root 'src') -Filter *.cs | ForEach-Object FullName)
 
+# Permiso propio de Google (proyecto "CopyLightRay" en Google Cloud) para Google Drive. El JSON que da Google
+# Cloud ("App de escritorio") va en _privado\google\client_secret.json, fuera de git. Google aclara que en una
+# app de escritorio el "secreto" no es secreto (viaja dentro del programa); igual no se publica en el repositorio.
+# Sin el archivo se compila igual y Drive usa el permiso compartido de rclone.
+$gjson = if ($env:COPYLIGHTRAY_GOOGLE_CLIENT) { $env:COPYLIGHTRAY_GOOGLE_CLIENT } else { Join-Path $root '_privado\google\client_secret.json' }
+$gid = ''; $gsecret = ''
+if (Test-Path $gjson) {
+    $g = (Get-Content $gjson -Raw | ConvertFrom-Json).installed
+    $gid = $g.client_id; $gsecret = $g.client_secret
+} else { Write-Warning "Sin $gjson : Google Drive va a usar el permiso compartido de rclone" }
+$gcs = Join-Path $obj 'GoogleClient.cs'
+"// Generado por build.ps1 a partir de _privado\google\client_secret.json. No editar.`r`nstatic class GoogleClient`r`n{`r`n    public const string Id = `"$gid`";`r`n    public const string Secret = `"$gsecret`";`r`n}`r`n" |
+    Set-Content $gcs -Encoding utf8
+$cscArgs += $gcs
+
 & $csc @cscArgs
 if ($LASTEXITCODE -ne 0) { throw "csc fallo con codigo $LASTEXITCODE" }
 Get-Item $out | Select-Object FullName, @{n='MB';e={[math]::Round($_.Length/1MB,1)}}

@@ -6,7 +6,7 @@
 
 RCLONE_VERSION="1.75.2"
 APP_NAME="CopyLightRay"
-APP_VERSION="2.33"
+APP_VERSION="2.34"
 APP_AUTHOR="Refection Engineer"
 APP_CREATOR="Nicolas el Grande"
 APP_CONTACT="refection.engineer@gmail.com"

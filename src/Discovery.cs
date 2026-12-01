@@ -247,8 +247,10 @@ static class Discovery
         if (!ConsoleMenu.IsAdmin()) return L.T("Sin administrador no se puede abrir el Firewall de Windows: si no aparecen equipos o no conecta, abrí CopyLightRay como administrador.");
         CloseFirewall();
         string profile = includePublic ? "private,domain,public" : "private,domain";
-        int a = Netsh("add rule name=\"" + RuleUdp + "\" dir=in action=allow program=\"" + System.Windows.Forms.Application.ExecutablePath + "\" protocol=UDP localport=" + UdpPort + "," + (FirstPort + ProbeOffset) + "-" + (LastPort + ProbeOffset) + " remoteip=localsubnet profile=" + profile);
-        int b = Netsh("add rule name=\"" + RuleTcp + "\" dir=in action=allow program=\"" + ConsoleMenu.rclone + "\" protocol=TCP localport=" + FirstPort + "-" + LastPort + " remoteip=localsubnet profile=" + profile);
+        // con Tailscale instalado también los equipos de esa red privada (100.64.0.0/10), que no son "la subred local"
+        string remote = "localsubnet" + (Tailscale.Installed ? ",100.64.0.0/10" : "");
+        int a = Netsh("add rule name=\"" + RuleUdp + "\" dir=in action=allow program=\"" + System.Windows.Forms.Application.ExecutablePath + "\" protocol=UDP localport=" + UdpPort + "," + (FirstPort + ProbeOffset) + "-" + (LastPort + ProbeOffset) + " remoteip=" + remote + " profile=" + profile);
+        int b = Netsh("add rule name=\"" + RuleTcp + "\" dir=in action=allow program=\"" + ConsoleMenu.rclone + "\" protocol=TCP localport=" + FirstPort + "-" + LastPort + " remoteip=" + remote + " profile=" + profile);
         FirewallOpened = a == 0 || b == 0;
         FirewallPublic = includePublic;
         if (a != 0 || b != 0) return L.T("No se pudo crear la regla del Firewall de Windows (netsh). Si otro firewall o antivirus controla la red, permití los puertos 47100-47120 en la red local.");
@@ -309,6 +311,8 @@ static class Discovery
 
     // nombre de la carpeta compartida de cada conexión (para «Crear carpeta … adentro» en el destino)
     public static readonly Dictionary<string, string> FolderOf = new Dictionary<string, string>();
+    // clave del servidor de cada conexión (para recordar la tarea y volver a encontrar esa misma PC)
+    public static readonly Dictionary<string, string> KeyOf = new Dictionary<string, string>();
 
     public static bool IsDiscoveryRemote(string remote)
     {
@@ -328,16 +332,41 @@ static class Discovery
         Environment.SetEnvironmentVariable(p + "PORT", port.ToString());
         Environment.SetEnvironmentVariable(p + "USER", User);
         Environment.SetEnvironmentVariable(p + "PASS", o.Trim());
+        Environment.SetEnvironmentVariable(p + "KEY_FILE", null);
         Environment.SetEnvironmentVariable(p + "HOST_KEYS", "ssh-rsa " + keyBlob);
         Environment.SetEnvironmentVariable(p + "KNOWN_HOSTS_FILE", null); // si estuviera, rclone ignora host_keys
         Environment.SetEnvironmentVariable(p + "DESCRIPTION", "CopyLightRay Discovery");
+        KeyOf[remote] = keyBlob;
+    }
+
+    // PC vinculada: en lugar del código, la clave propia de esta PC (la otra la tiene en --authorized-keys).
+    public static void DefineWithKey(string remote, string ip, int port, string keyBlob)
+    {
+        HostKey.Ensure();
+        string p = "RCLONE_CONFIG_" + remote.ToUpperInvariant() + "_";
+        Environment.SetEnvironmentVariable(p + "TYPE", "sftp");
+        Environment.SetEnvironmentVariable(p + "HOST", ip);
+        Environment.SetEnvironmentVariable(p + "PORT", port.ToString());
+        Environment.SetEnvironmentVariable(p + "USER", User);
+        Environment.SetEnvironmentVariable(p + "PASS", null);
+        Environment.SetEnvironmentVariable(p + "KEY_FILE", HostKey.KeyFile);
+        Environment.SetEnvironmentVariable(p + "HOST_KEYS", "ssh-rsa " + keyBlob);
+        Environment.SetEnvironmentVariable(p + "KNOWN_HOSTS_FILE", null);
+        Environment.SetEnvironmentVariable(p + "DESCRIPTION", "CopyLightRay Discovery");
+        KeyOf[remote] = keyBlob;
+    }
+
+    public static bool IsDefined(string remote)
+    {
+        return Environment.GetEnvironmentVariable("RCLONE_CONFIG_" + remote.ToUpperInvariant() + "_TYPE") != null;
     }
 
     public static void Forget(string remote)
     {
         string p = "RCLONE_CONFIG_" + remote.ToUpperInvariant() + "_";
-        foreach (string k in new[] { "TYPE", "HOST", "PORT", "USER", "PASS", "HOST_KEYS", "KNOWN_HOSTS_FILE", "DESCRIPTION" })
+        foreach (string k in new[] { "TYPE", "HOST", "PORT", "USER", "PASS", "KEY_FILE", "HOST_KEYS", "KNOWN_HOSTS_FILE", "DESCRIPTION" })
             Environment.SetEnvironmentVariable(p + k, null);
+        KeyOf.Remove(remote);
     }
 
     // ¿Este aviso lo hizo una PC que conoce el código? Sin esto, otra PC podría anunciarse con el mismo nombre
@@ -511,9 +540,12 @@ class Share : IDisposable
 {
     public string Folder, Code;
     public bool ReadOnly;
+    public bool AllowLinking = true;               // aceptar pedidos de «Recordar esta PC»
     public int Port;
     public event Action<string, bool> Activity;   // texto, es error
     public event Action Stopped;
+    public event Action<string> Paired;           // nombre de la PC que quedó vinculada
+    byte[] proofKey;
 
     Process proc;
     UdpClient udp;
@@ -530,17 +562,19 @@ class Share : IDisposable
         if (Port < 0) return L.T("Los puertos 47101 a 47110 están ocupados. Cerrá otras copias de CopyLightRay que estén compartiendo.");
         Code = Discovery.NewCode();
 
-        // archivo de claves vacío: así solo entra quien tenga el código (rclone lee ~/.ssh/authorized_keys si no)
+        // claves autorizadas: solo las PCs vinculadas a ESTA carpeta (sin ninguna, el archivo queda vacío y solo
+        // entra quien tenga el código; sin el archivo, rclone leería ~/.ssh/authorized_keys)
         string dir = App.DataDir("discovery");
-        string noKeys = Path.Combine(dir, "authorized_keys-vacio");
-        File.WriteAllText(noKeys, "");
+        string noKeys = Path.Combine(dir, "authorized_keys-" + Port);
+        File.WriteAllText(noKeys, Linked.AuthorizedKeysFor(Folder), new UTF8Encoding(false));
+        try { File.Delete(Path.Combine(dir, "authorized_keys-vacio")); } catch { } // nombre de versiones anteriores
 
         // "D:\" tal cual rompería las comillas (\" escapa la comilla): la raíz de una unidad va como "D:\."
         string folderArg = Folder.TrimEnd('\\');
         if (folderArg.EndsWith(":")) folderArg += "\\.";
         // clave propia y fija del servidor (la que va en el aviso firmado); la primera vez se crea (~1-3 s)
         HostKey.Ensure();
-        byte[] proofKey = Proof.Key(Code, Discovery.Id);
+        proofKey = Proof.Key(Code, Discovery.Id);
 
         string args = "serve sftp \"" + folderArg + "\"" +
             " --addr " + Discovery.BindIp + ":" + Port +
@@ -582,7 +616,18 @@ class Share : IDisposable
                     {
                         IPEndPoint from = new IPEndPoint(IPAddress.Any, 0);
                         byte[] q = probe.Receive(ref from);
+                        Dictionary<string, object> pair;
                         if (Discovery.IsProbe(q)) probe.Send(msg, msg.Length, from);
+                        else if (Linked.IsPairRequest(q, out pair))
+                        {
+                            // «Recordar esta PC» desde la otra: firmado con el código, si no, ni se contesta
+                            string pc = Linked.HandlePair(pair, proofKey, Folder, AllowLinking, probe, from);
+                            if (pc != null)
+                            {
+                                Say(pc + L.T(" quedó vinculada: la próxima vez que compartas esta carpeta entra sin código."), false);
+                                if (Paired != null) Paired(pc);
+                            }
+                        }
                     }
                     catch { if (disposed) return; Thread.Sleep(100); }
                 }

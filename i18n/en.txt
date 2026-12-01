@@ -813,3 +813,135 @@ No avisar más de esta versión (sí de las siguientes).	Don't notify about this
 Verificación (SHA-256):	Verification (SHA-256):
 Este aviso está firmado digitalmente por Refection Engineer y fue verificado por CopyLightRay.	This notice is digitally signed by Refection Engineer and was verified by CopyLightRay.
 Novedades de 	What's new in
+ quedó vinculada: la próxima vez que compartas esta carpeta entra sin código.	 is now linked: next time you share this folder it gets in without a code.
+Abrí CopyLightRay en las dos PCs. En una, compartí una carpeta; en la otra, elegila de la lista y escribí el código. Con «Recordar esta PC», la próxima vez entra sola. Lejos de casa: por internet con Tailscale.	Open CopyLightRay on both PCs. On one, share a folder; on the other, pick it from the list and type the code. With “Remember this PC” it connects by itself next time. Away from home: over the internet with Tailscale.
+Usa SFTP (FTP cifrado). El código cambia cada vez; las PCs vinculadas entran con su propia clave, solo a la carpeta vinculada, y se pueden quitar cuando quieras.	Uses SFTP (encrypted FTP). The code changes every time; linked PCs get in with their own key, only to the linked folder, and you can remove them at any time.
+Permitir que la otra PC quede vinculada (después entra sin código)	Allow the other PC to be linked (then it gets in without a code)
+Si la otra PC tilda «Recordar esta PC», queda autorizada para ESTA carpeta:\nla próxima vez que la compartas, entra sin el código. Se puede quitar en «PCs vinculadas».	If the other PC ticks “Remember this PC”, it is authorized for THIS folder:\nnext time you share it, it gets in without the code. You can remove it in “Linked PCs”.
+Compartir esta carpeta al abrir CopyLightRay	Share this folder when CopyLightRay opens
+Al abrir el programa, empieza a compartir sola (Discovery queda minimizado).\nIdeal para la PC donde se guardan los respaldos: las PCs vinculadas se conectan solas.	When the program opens, it starts sharing by itself (Discovery stays minimized).\nIdeal for the PC that keeps the backups: linked PCs connect by themselves.
+Ver y quitar las PCs vinculadas (las que pueden entrar sin código y las que esta PC recuerda).	See and remove linked PCs (the ones that can get in without a code and the ones this PC remembers).
+Red	Network
+Recordar esta PC (la próxima vez, sin código)	Remember this PC (next time, no code)
+Queda vinculada a esa carpeta: las tareas guardadas se vuelven a conectar solas\ncuando la otra PC la comparte. La otra PC tiene que permitirlo.	It gets linked to that folder: saved tasks reconnect by themselves\nwhen the other PC shares it. The other PC has to allow it.
+¿La otra PC está lejos? Conectar por internet...	Is the other PC far away? Connect over the internet...
+Tailscale está instalado pero no conectado: abrilo e iniciá sesión.	Tailscale is installed but not connected: open it and sign in.
+Internet (Tailscale): 	Internet (Tailscale): 
+ equipo conectado	 device online
+ equipos conectados	 devices online
+  ·  esta PC: 	  ·  this PC: 
+Con Tailscale (gratis), dos PCs en distintas casas se ven como si estuvieran en la misma red,\ncifrado de punta a punta. Las que comparten aparecen en la lista con «Internet».	With Tailscale (free), two PCs in different homes see each other as if they were on the same network,\nencrypted end to end. The ones sharing appear in the list as “Internet”.
+★ PC vinculada: tocá Conectar, no hace falta el código.	★ Linked PC: click Connect, no code needed.
+PCs vinculadas: 	Linked PCs: 
+ pueden entrar acá · 	 can get in here · 
+ recordadas...	 remembered...
+No se compartió solo: estás en una red pública.	Not shared automatically: you are on a public network.
+Internet	Internet
+Local	Local
+ PC vinculada entra sin código	 linked PC gets in without a code
+ PCs vinculadas entran sin código	 linked PCs get in without a code
+★ Quedó vinculada: la próxima vez que comparta «	★ Linked: next time it shares “
+», entra sin código.	”, it gets in without a code.
+No quedó vinculada: 	Not linked: 
+ (PC vinculada)...	 (linked PC)...
+★ PC vinculada (sin código) · huella 	★ Linked PC (no code) · fingerprint 
+Esa PC no te tiene vinculada para esta carpeta (la quitó, o se vinculó en esta sesión y todavía no volvió a compartir). Escribí el código que muestra su pantalla.	That PC doesn't have you linked for this folder (it removed you, or you linked in this session and it hasn't shared again yet). Type the code shown on its screen.
+Google no devolvió el permiso.	Google didn't return the permission.
+Se canceló o se cerró el navegador antes de terminar.	It was cancelled or the browser was closed before finishing.
+Google Drive permite subir hasta 750 GB por día y por cuenta. Llegaste al límite: lo que falta se puede subir mañana (lo ya subido no se repite).	Google Drive allows uploading up to 750 GB per day per account. You reached the limit: the rest can be uploaded tomorrow (what is already uploaded is not repeated).
+Tu Google Drive está lleno. Liberá espacio (o vaciá la papelera de Drive) y volvé a intentar.	Your Google Drive is full. Free up space (or empty the Drive trash) and try again.
+Google está frenando las peticiones (límite de velocidad compartido). rclone reintenta solo; si se repite, bajá los simultáneos a 2 o 4.	Google is throttling requests (rate limit). rclone retries by itself; if it keeps happening, lower simultaneous transfers to 2 or 4.
+El permiso de Google venció o se revocó. Borrá la conexión y volvé a conectar con «Google Drive...».	The Google permission expired or was revoked. Delete the connection and connect again with “Google Drive...”.
+En Google Drive hay dos archivos o carpetas con el mismo nombre en el mismo lugar (Drive lo permite, una PC no). Renombrá o borrá uno de los dos en drive.google.com.	Google Drive has two files or folders with the same name in the same place (Drive allows it, a PC doesn't). Rename or delete one of them at drive.google.com.
+Google marcó un archivo como posible virus y no deja bajarlo con programas.	Google flagged a file as a possible virus and doesn't allow programs to download it.
+Un documento de Google es demasiado grande para convertirlo a archivo de Office.	A Google document is too large to convert to an Office file.
+Conectar con Google Drive	Connect Google Drive
+Google Drive	Google Drive
+Se abre el navegador: elegí tu cuenta de Google y tocá «Permitir». CopyLightRay nunca ve tu contraseña; Google le da un permiso que podés quitar cuando quieras desde tu cuenta de Google (Seguridad › Conexiones con terceros).	Your browser opens: choose your Google account and click “Allow”. CopyLightRay never sees your password; Google gives it a permission you can remove at any time from your Google account (Security › Third-party connections).
+Nombre de la conexión:	Connection name:
+¿A qué puede entrar CopyLightRay?	What can CopyLightRay access?
+Solo a lo que suba CopyLightRay  (recomendado para respaldos)	Only what CopyLightRay uploads  (recommended for backups)
+No ve el resto de tu Drive. Ideal para respaldar la PC o el celular en una carpeta de Drive.	It can't see the rest of your Drive. Ideal for backing up your PC or phone to a Drive folder.
+Todo mi Google Drive	My whole Google Drive
+Para bajar a la PC o sincronizar archivos que ya están en Drive. Google va a mostrar «Google no verificó esta app» (este permiso amplio requiere una auditoría paga): si confiás, tocá «Configuración avanzada» › «Ir a CopyLightRay».	To download to your PC or sync files that are already in Drive. Google will show “Google hasn't verified this app” (this broad permission requires a paid audit): if you trust it, click “Advanced” › “Go to CopyLightRay”.
+Conectar con Google	Connect with Google
+Todavía se está esperando el permiso de Google. ¿Cancelar?	Still waiting for Google's permission. Cancel?
+Se abrió el navegador: elegí tu cuenta de Google y tocá «Permitir». Después volvé a esta ventana.	Your browser opened: choose your Google account and click “Allow”. Then come back to this window.
+Permiso recibido. Guardando la conexión...	Permission received. Saving the connection...
+  ·  libre: 	  ·  free: 
+✓ Google Drive conectado como '	✓ Google Drive connected as '
+. Ya podés elegirlo como origen o destino.	. You can now choose it as source or destination.
+Conexión guardada, pero la prueba falló: 	Connection saved, but the test failed: 
+La otra PC no permite vincular PCs (lo puede activar al compartir).	The other PC doesn't allow linking PCs (it can turn it on when sharing).
+La otra PC no respondió al pedido de vincular.	The other PC didn't answer the link request.
+ no aparece compartiendo «	 doesn't appear to be sharing “
+». Abrí CopyLightRay en esa PC y tocá «Empezar a compartir» con esa carpeta (o activá «Compartir al abrir»).	”. Open CopyLightRay on that PC and click “Start sharing” with that folder (or turn on “Share when CopyLightRay opens”).
+ ya no tiene vinculada a esta PC para esa carpeta (la quitó, o la vinculaste en esta sesión y todavía no volvió a compartir). Conectá con el código.	 no longer has this PC linked for that folder (it removed it, or you linked in this session and it hasn't shared again yet). Connect with the code.
+No se pudo conectar con 	Could not connect to 
+PCs vinculadas	Linked PCs
+Carpeta de esta PC	Folder on this PC
+Desde	Since
+Su carpeta	Its folder
+Última IP	Last IP
+Pueden entrar sin código a carpetas de esta PC	Can get into folders of this PC without a code
+Cuando compartís esa carpeta, esas PCs entran con su propia clave (solo a esa carpeta).	When you share that folder, these PCs get in with their own key (only to that folder).
+Quitar acceso	Remove access
+PCs que esta PC recuerda	PCs this PC remembers
+Las tareas guardadas que usan su carpeta se vuelven a conectar solas cuando la comparten.	Saved tasks that use their folder reconnect by themselves when they share it.
+Olvidar	Forget
+ (internet)	 (internet)
++  Google Drive...	+  Google Drive...
+Mis tareas ▾	My tasks ▾
+Tus tareas guardadas y las últimas que hiciste:\nun clic y queda todo listo (origen, destino, operación y opciones).\nTambién para guardar la tarea actual con un nombre.	Your saved tasks and the latest ones you ran:\none click and everything is ready (source, destination, operation and options).\nAlso to save the current task with a name.
+💾  Guardar esta tarea...	💾  Save this task...
+GUARDADAS	SAVED
+   (todavía ninguna: elegí origen y destino y tocá «Guardar esta tarea»)	   (none yet: choose source and destination and click “Save this task”)
+RECIENTES	RECENT
+Administrar mis tareas...	Manage my tasks...
+Guardar tarea	Save task
+Nombre de la tarea (por ejemplo «Fotos del celular a Drive»):	Task name (for example “Phone photos to Drive”):
+Ya hay una tarea «	There is already a task “
+». ¿Reemplazarla?	”. Replace it?
+✓ Tarea guardada: «	✓ Task saved: “
+». La encontrás en Mis tareas.	”. You'll find it in My tasks.
+Tarea «	Task “
+» cargada	” loaded
+Tarea reciente cargada	Recent task loaded
+. Revisá origen, destino y opciones y tocá INICIAR.	. Check source, destination and options and click START.
+Esta tarea usa una carpeta de otra PC (	This task uses a folder on another PC (
+) que no está vinculada. Conectala desde Discovery ⇄ con el código (dejá tildado «Recordar esta PC» para la próxima) y volvé a cargar la tarea.	) that is not linked. Connect it from Discovery ⇄ with the code (leave “Remember this PC” ticked for next time) and load the task again.
+Buscando 	Looking for 
+ (PC vinculada) en la red...	 (linked PC) on the network...
+Discovery ⇄  ● compartiendo	Discovery ⇄  ● sharing
+Se frenó por seguridad: el 	Stopped for safety: the 
+ está vacío (¿se desconectó, se borró o no se montó?). Sincronizar así borraría todo del otro lado. No se cambió nada.	 is empty (disconnected, deleted or not mounted?). Syncing like this would delete everything on the other side. Nothing was changed.
+   ·   Se autoriza en el navegador (scope drive.file = solo lo que suba CopyLightRay).	   ·   Authorized in the browser (scope drive.file = only what CopyLightRay uploads).
+No se completó el permiso de Google: 	Google's permission was not completed: 
+Conectar por internet	Connect over the internet
+🌐  Conectar con una PC que está lejos	🌐  Connect to a PC that is far away
+Para llegar a una PC fuera de tu red (otra casa, la oficina), CopyLightRay usa Tailscale: un servicio gratuito que crea una red privada y cifrada solo entre TUS equipos. Es como si las dos PCs estuvieran en la misma red, aunque estén en distintas ciudades.	To reach a PC outside your network (another home, the office), CopyLightRay uses Tailscale: a free service that creates a private, encrypted network only between YOUR devices. It's as if both PCs were on the same network, even in different cities.
+¿Es seguro?	Is it safe?
+Sí. Lo usan empresas y millones de personas. Solo entran los equipos que vos agregues con tu cuenta; nadie más ve tus PCs. Los archivos viajan cifrados de punta a punta (Tailscale no puede verlos) y además CopyLightRay sigue pidiendo el código o la vinculación.	Yes. Companies and millions of people use it. Only the devices you add with your account get in; nobody else sees your PCs. Files travel encrypted end to end (Tailscale can't see them) and CopyLightRay still asks for the code or the link.
+Qué hay que hacer (una sola vez, en las dos PCs)	What to do (only once, on both PCs)
+1. Tocá «Descargar Tailscale»: se abre la página oficial (tailscale.com). Instalalo como cualquier programa.\n2. Iniciá sesión con la MISMA cuenta en las dos PCs (Google, Microsoft o GitHub).\n3. Volvé a Discovery: las PCs de tu red de Tailscale que estén compartiendo aparecen en la lista con «Internet».\n\nCopyLightRay no instala nada por su cuenta: la descarga y la instalación las hacés vos desde la página oficial.	1. Click “Download Tailscale”: the official page opens (tailscale.com). Install it like any program.\n2. Sign in with the SAME account on both PCs (Google, Microsoft or GitHub).\n3. Go back to Discovery: the PCs on your Tailscale network that are sharing appear in the list as “Internet”.\n\nCopyLightRay doesn't install anything by itself: you download and install it from the official page.
+Descargar Tailscale	Download Tailscale
+Ahora no	Not now
+hoy 	today 
+ayer 	yesterday 
+Guardar	Save
+Mis tareas	My tasks
+Tus tareas guardadas: doble clic (o «Cargar») deja todo listo; revisás y tocás INICIAR. Las que usan otra PC vinculada se vuelven a conectar solas.	Your saved tasks: double-click (or “Load”) gets everything ready; check it and click START. Tasks that use a linked PC reconnect by themselves.
+Operación	Operation
+Origen  ➜  destino	Source  ➜  destination
+Guardada	Saved
+Cargar	Load
+¿Borrar la tarea «	Delete the task “
+»? (No toca ningún archivo.)	”? (It doesn't touch any file.)
+Renombrar...	Rename...
+Renombrar tarea	Rename task
+Nombre nuevo:	New name:
+Ya hay una tarea con ese nombre.	There is already a task with that name.
+Más ▾	More ▾
+Actualizar conexiones y chequeos	Refresh connections and checks
+Interfaz web de rclone	rclone web interface
+Volver a leer las conexiones y revisar origen y destino;\ny la interfaz web de rclone (explorador de archivos, montajes, estadísticas).	Reload connections and re-check source and destination;\nand the rclone web interface (file browser, mounts, statistics).
