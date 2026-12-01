@@ -1,0 +1,59 @@
+COPYLIGHTRAY 2.33 PARA MAC
+======================
+Copiá, respaldá y sincronizá a la velocidad de tu red · USB · Red · FTP · Nube
+Creado por: Nicolas el Grande (Refection Engineer)
+Contacto: refection.engineer@gmail.com
+
+Es el mismo menú que CopyLightRay.exe de Windows (menú de consola): elegís la
+operación, después la configuración (por defecto o guiada) y al final el
+origen y el destino. Incluye Sincronizar en los dos sentidos (bidireccional).
+(Discovery, para conectar dos PCs de la misma red con un código, está en la
+versión de Windows.)
+
+ABRIRLO
+-------
+1. Descomprimí el zip (doble clic). Queda la carpeta CopyLightRay-mac.
+2. Doble clic en CopyLightRay.command. Se abre la Terminal y pide la
+   contraseña de tu Mac (es el modo administrador; no se ve al escribirla).
+
+Si macOS dice que "no se puede abrir porque es de un desarrollador no identificado":
+   Ajustes del Sistema > Privacidad y seguridad > bajar hasta el aviso de
+   CopyLightRay.command > "Abrir igualmente".
+O, sin tocar nada, desde la Terminal:
+   bash ~/Downloads/CopyLightRay-mac/CopyLightRay.command
+
+PRIMERA VEZ
+-----------
+Si la Mac no tiene rclone, el menú ofrece bajar el oficial (versión 1.75.2,
+unos 25 MB, de downloads.rclone.org) y lo verifica con el checksum publicado.
+Queda en ~/Library/Application Support/CopyLightRay/.
+Sin internet: poné un archivo "rclone" para Mac al lado de CopyLightRay.command
+y usa ese.
+
+SINCRONIZAR (BIDIRECCIONAL)
+---------------------------
+Mantiene iguales las dos carpetas: los cambios de cada lado pasan al otro.
+La primera vez con un par de carpetas se juntan los dos lados sin borrar nada
+(te pregunta qué versión se queda si un archivo es distinto en los dos).
+Si un archivo cambió en los dos lados, gana el más nuevo y el otro queda como
+archivo.conflict1. Nunca borra más de la mitad de golpe (protección).
+
+PERMISOS DE ARCHIVOS
+--------------------
+Si rclone dice "Operation not permitted" al leer Escritorio, Documentos,
+Descargas o un disco externo: Ajustes del Sistema > Privacidad y seguridad >
+Acceso total al disco > activar Terminal. Ser administrador no alcanza para eso.
+
+CONEXIONES
+----------
+Usa la configuración normal de rclone (~/.config/rclone/rclone.conf).
+Si copiás un rclone.conf al lado de CopyLightRay.command (opción 9 > P),
+usa ese: así te llevás la carpeta con las conexiones a otra Mac.
+Ese archivo tiene las credenciales: no lo compartas.
+
+LICENCIAS
+---------
+CopyLightRay: licencia MIT (c) 2026 Refection Engineer (archivo LICENSE).
+Se entrega tal cual, sin garantía.
+Usa rclone (https://rclone.org), licencia MIT (archivo rclone-COPYING.txt).
+Opción 14 del menú, o: bash CopyLightRay.command --licencias

@@ -1,0 +1,12 @@
+# builds
+dist/
+obj/
+# rclone.exe is downloaded from rclone.org (see README: Build from source)
+vendor/
+# internal notes and local files
+ESTADO.md
+*.pem
+!docs/release-signing-key.pub.pem
+*.key
+*.log
+docs/*.pdf

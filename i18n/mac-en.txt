@@ -1,0 +1,80 @@
+# Textos propios de la versión Mac (los comunes salen de en.txt). castellano <TAB> inglés.
+# build-mac.py los reemplaza en CopyLightRay-es.command para generar CopyLightRay.command (inglés).
+SCRIPT_LANG="es"	SCRIPT_LANG="en"
+AVISO-LEGAL.txt	LEGAL-NOTICE.txt
+16) Language / Idioma: Español -> English	16) Language / Idioma: English -> Español
+     (para llevarte la carpeta con las conexiones a otra Mac)	     (to take the folder with your connections to another Mac)
+    1) ${1:-Por defecto  (recomendada, muestra el progreso)}	    1) ${1:-Default  (recommended, shows progress)}
+    2) ${2:-Guiada      (te pregunto cada opción)}	    2) ${2:-Guided      (I ask about each option)}
+    2) El del ORIGEN   ($src)	    2) The SOURCE one   ($src)
+    3) El del DESTINO  ($dst)	    3) The DESTINATION one  ($dst)
+    L) Carpeta o archivo de esta Mac	    L) Folder or file on this Mac
+  $APP_NAME $APP_VERSION  ·  por $APP_AUTHOR	  $APP_NAME $APP_VERSION  ·  by $APP_AUTHOR
+  Contraseña:  $pass	  Password:    $pass
+  Creando la conexión '$name'...	  Creating connection '$name'...
+  Dirección:   http://localhost:5572/	  Address:     http://localhost:5572/
+  Usuario:     admin	  User:        admin
+  Escribí la contraseña de tu Mac (no se ve mientras la escribís).	  Type your Mac password (it is not shown while you type).
+  Escribí la ruta dentro de $1:  (ej: videos/2026)	  Type the path inside $1:  (e.g. videos/2026)
+  Escribí la ruta, o arrastrá la carpeta a esta ventana, o Enter para elegirla en Finder.	  Type the path, drag the folder into this window, or press Enter to pick it in Finder.
+  Escribí los argumentos tal como en la Terminal, sin la palabra rclone.	  Type the arguments as in Terminal, without the word rclone.
+  Ejemplo:  copy ~/Movies FZ:/subidas -P --transfers 8	  Example:  copy ~/Movies remote:/uploads -P --transfers 8
+  Ayuda:    help   |   help flags   |   copy --help	  Help:     help   |   help flags   |   copy --help
+  No encontré rclone en esta Mac.	  rclone was not found on this Mac.
+  Presioná Enter para cerrar...	  Press Enter to close...
+  Se abre rclone en el navegador. La primera vez descarga la interfaz desde GitHub.	  rclone opens in the browser. The first time it downloads the interface from GitHub.
+  Se puede descargar el oficial: $base/$name.zip (unos 25 MB).	  The official one can be downloaded: $base/$name.zip (about 25 MB).
+# Creado por CopyLightRay $APP_VERSION el $(date '+%Y-%m-%d %H:%M'). Doble clic para repetir la tarea.	# Created by CopyLightRay $APP_VERSION on $(date '+%Y-%m-%d %H:%M'). Double-click to repeat the task.
+CopyLightRay - elegí la carpeta de	CopyLightRay - choose the folder for
+Conexión '$name:' creada.	Connection '$name:' created.
+Enter para cerrar...	Enter to close...
+Guardado en $file	Saved in $file
+La descarga no coincide con el checksum oficial. No se instala.	The download doesn't match the official checksum. It won't be installed.
+Las credenciales no tienen permiso para listar. Si la clave es de un solo bucket, usá $2:nombre-del-bucket.	The credentials have no permission to list. If the key is for a single bucket, use $2:bucket-name.
+No encuentro rclone. Abrí CopyLightRay.command una vez en esta Mac.	rclone not found. Open CopyLightRay.command once on this Mac.
+No se pudo descargar. ¿Hay internet?	Download failed. Is there an internet connection?
+No se pudo guardar $file	Couldn't save $file
+No se pudo instalar rclone.	Couldn't install rclone.
+No se pudo obtener permiso de administrador (o el programa terminó con error $rc).	Couldn't get administrator permission (or the program ended with error $rc).
+Procesador no soportado: $(uname -m)	Unsupported processor: $(uname -m)
+Ruta en $1:	Path in $1:
+Sin rclone no se puede seguir.	Can't continue without rclone.
+Ya existe una conexión '$ANS'. Elegí otro nombre.	A connection named '$ANS' already exists. Choose another name.
+\r%s%sOK  (%s elementos en la raíz)%s\n	\r%s%sOK  (%s items in the root)%s\n
+rclone $RCLONE_VERSION instalado en $APP_DIR	rclone $RCLONE_VERSION installed in $APP_DIR
+rclone no pudo crear la conexión (código $rc).	rclone couldn't create the connection (code $rc).
+rclone terminó con código $1. Revisá los mensajes de arriba.	rclone finished with code $1. Check the messages above.
+read -r -p "Presioná Enter para cerrar..." _	read -r -p "Press Enter to close..." _
+¿Descargarlo ahora?	Download it now?
+¿Guardar este comando junto al programa para repetirlo con doble clic?	Save this command next to the program to repeat it with a double-click?
+¿Guardar este comando junto al programa para repetirlo?	Save this command next to the program to repeat it?
+¿Leíste el aviso legal y lo aceptás?	Have you read and do you accept the legal notice?
+Este programa necesita ejecutarse como ADMINISTRADOR.	This program needs to run as ADMINISTRATOR.
+Los cambios y los BORRADOS de cada lado pasan al otro.	Changes and DELETIONS on each side go to the other.
+Seguridad extra	Extra safety
+Falta $f junto al programa.	$f is missing next to the program.
+Revisá bien la red antes de enviar: TRC20 y BEP20 no son lo mismo.	Double-check the network before sending: TRC20 and BEP20 are not the same.
+Binance Pay ID:	Binance Pay ID:
+USDT · red TRC20 (Tron):	USDT · TRC20 network (Tron):
+USDT · red BEP20 (BNB Smart Chain):	USDT · BEP20 network (BNB Smart Chain):
+"(s/N)"	"(y/N)"
+"(S/n)"	"(Y/n)"
+Escritura: sin probar	Write: not tested
+Conectando con 	Connecting to
+Elegí	Choose
+"Opción"	"Option"
+"Tipo"	"Type"
+"Usuario"	"User"
+"Puerto"	"Port"
+"Dominio"	"Domain"
+"Región"	"Region"
+"Servidor"	"Server"
+"APOYAR COPYLIGHTRAY"	"SUPPORT COPYLIGHTRAY"
+"COPYLIGHTRAY"	"COPYLIGHTRAY"
+Solo incluir (ej: *.jpg; Enter = todos)	Only include (e.g. *.jpg; Enter = all)
+Excluir (ej: *.tmp; Enter = ninguno)	Exclude (e.g. *.tmp; Enter = none)
+  ¿Querés que CopyLightRay te avise cuando haya una versión nueva?	  Do you want CopyLightRay to tell you when there's a new version?
+  Una vez por día consulta un archivo chico y firmado en GitHub. No se envía nada	  Once a day it checks a small signed file on GitHub. Nothing about you or your
+  sobre vos ni tu Mac, y nada se instala solo: solo aparece un aviso con el enlace.	  Mac is sent, and nothing installs by itself: you just see a notice with the link.
+¿Avisarme de versiones nuevas?	Notify me about new versions?
+Hay una versión nueva: CopyLightRay $v (tenés la $APP_VERSION). Bajala de: $page	A new version is available: CopyLightRay $v (you have $APP_VERSION). Get it from: $page

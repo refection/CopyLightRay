@@ -1,0 +1,39 @@
+AVISO LEGAL Y EXENCIÓN DE RESPONSABILIDAD - CopyLightRay por Refection Engineer
+
+1. SOFTWARE GRATUITO, "TAL CUAL". CopyLightRay se distribuye gratis, "tal cual" y
+   "según disponibilidad", SIN GARANTÍA DE NINGÚN TIPO, expresa o implícita,
+   incluidas, entre otras, las de comerciabilidad, idoneidad para un fin
+   determinado y no infracción.
+
+2. SIN RESPONSABILIDAD. EN LA MÁXIMA MEDIDA PERMITIDA POR LA LEY APLICABLE, LOS
+   AUTORES NO SERÁN RESPONSABLES POR NINGÚN DAÑO - INCLUIDA LA PÉRDIDA O
+   CORRUPCIÓN DE DATOS, EL LUCRO CESANTE O LA INTERRUPCIÓN DE ACTIVIDADES -
+   DERIVADO DEL USO, EL MAL USO O LA IMPOSIBILIDAD DE USAR EL SOFTWARE, AUN SI
+   SE ADVIRTIÓ LA POSIBILIDAD DE ESOS DAÑOS.
+
+3. TUS DATOS, TU RESPONSABILIDAD. Clonar, Mover, Sincronizar y Backup pueden
+   modificar o borrar archivos. Sos el único responsable de tener copias de
+   seguridad actualizadas antes de usarlos, de revisar el origen y el destino,
+   y de probar primero con "Simulación".
+
+4. USO LEGAL. Usá CopyLightRay solo con datos, dispositivos, cuentas y servidores
+   que te pertenezcan o a los que estés autorizado a acceder, y respetando las
+   leyes y condiciones de servicio que te correspondan (derechos de autor,
+   privacidad, condiciones de los servicios en la nube). Los autores no se
+   hacen responsables por el mal uso.
+
+5. DESCARGA OFICIAL. Descargá CopyLightRay solo desde su enlace oficial. Las copias
+   obtenidas de otras fuentes pueden haber sido modificadas y los autores no se
+   hacen responsables por ellas.
+
+6. SOFTWARE DE TERCEROS. CopyLightRay incluye rclone (https://rclone.org), que se
+   distribuye con su propia licencia MIT (ver rclone-COPYING.txt). CopyLightRay
+   no está afiliado ni respaldado por el proyecto rclone. Los demás nombres de
+   productos pertenecen a sus respectivos dueños.
+
+7. JURISDICCIÓN. Algunas jurisdicciones no permiten excluir ciertas garantías ni
+   limitar la responsabilidad. En ese caso, estas limitaciones se aplican en la
+   medida en que la ley lo permita.
+
+Al instalar o usar CopyLightRay aceptás este aviso. Si no lo aceptás, no uses el
+software.

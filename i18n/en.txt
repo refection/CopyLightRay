@@ -1,0 +1,815 @@
+# CopyLightRay - textos en inglés. Formato: texto en castellano <TAB> texto en inglés.
+# Las claves son exactamente los textos del código (con \n, \\, \" y \uXXXX tal cual).
+# Lo que no está acá se muestra en castellano (la versión de prueba anota los faltantes).
+      gana el del 	      the winner is the
+      la versión del 	      the version from the
+      ¿Tarda? Revisá que el servidor esté prendido y en la misma red (un celular puede apagar el FTP al bloquear la pantalla).	      Taking long? Check the server is on and on the same network (a phone may stop its FTP server when the screen locks).
+     (para llevarte el .exe con las conexiones a otra PC)	     (to take the .exe with your connections to another PC)
+    0) Cancelar	    0) Cancel
+    0) Salir	    0) Exit
+    0) Volver	    0) Back
+    1) Archivos con tamaño y fecha	    1) Files with size and date
+    1) Copiar          origen -> destino (no borra nada)	    1) Copy            source -> destination (never deletes)
+    1) El más nuevo (recomendado)	    1) The newest one (recommended)
+    1) FTP	    1) FTP
+    2) Clonar (espejo) el destino queda IGUAL al origen (puede borrar)	    2) Clone (mirror)  destination becomes IDENTICAL to source (may delete)
+    2) El del ORIGEN   (	    2) The SOURCE one   (
+    2) SFTP (SSH)	    2) SFTP (SSH)
+    2) Solo carpetas	    2) Folders only
+    3) El del DESTINO  (	    3) The DESTINATION one  (
+    3) SMB (carpeta compartida de Windows / NAS)	    3) SMB (Windows shared folder / NAS)
+    3) Sincronizar     en los dos sentidos: los cambios de cada lado pasan al otro	    3) Sync            both ways: changes on each side go to the other
+    3) Árbol	    3) Tree
+    4) Amazon S3 o compatible (MinIO, Wasabi, R2...)	    4) Amazon S3 or compatible (MinIO, Wasabi, R2...)
+    4) Mover           copia y después borra del origen	    4) Move            copies, then deletes from the source
+    5) Verificar       compara origen y destino	    5) Verify          compares source and destination
+    5) WebDAV (Nextcloud, ownCloud...)	    5) WebDAV (Nextcloud, ownCloud...)
+    6) Listar contenido	    6) List contents
+    6) Otro tipo (Google Drive, OneDrive, Dropbox...: asistente de rclone)	    6) Other type (Google Drive, OneDrive, Dropbox...: rclone wizard)
+    7) Ver tamaño	    7) Show size
+    8) Crear conexión nueva (FTP, SFTP, SMB, S3, WebDAV...)	    8) New connection (FTP, SFTP, SMB, S3, WebDAV...)
+    9) Ver conexiones configuradas	    9) Show configured connections
+    L) Carpeta o archivo de esta PC	    L) Folder or file on this PC
+    N) Crear una conexión nueva	    N) Create a new connection
+    Proveedor:  1) Amazon AWS   2) Otro compatible (MinIO, Wasabi, R2...)	    Provider:  1) Amazon AWS   2) Other compatible (MinIO, Wasabi, R2...)
+    Seguridad:  1) Ninguna   2) FTPES (TLS explícito)   3) FTPS (TLS implícito)	    Security:  1) None   2) FTPES (explicit TLS)   3) FTPS (implicit TLS)
+    Servidor:  1) Otro   2) Nextcloud   3) ownCloud   4) SharePoint	    Server:  1) Other   2) Nextcloud   3) ownCloud   4) SharePoint
+   10) Probar todas las conexiones (y ver por qué falla cada una)	   10) Test all connections (and see why each one fails)
+   11) Asistente completo de rclone (editar, borrar, otros tipos)	   11) Full rclone wizard (edit, delete, other types)
+   12) Interfaz web de rclone (en el navegador)	   12) rclone web interface (in the browser)
+   13) Comando libre (escribís los argumentos de rclone)	   13) Free command (type the rclone arguments)
+   14) Acerca de y licencias	   14) About and licenses
+   15) Apoyar (opcional)	   15) Support (optional)
+   FTP: con muchos archivos chicos rinde más 8 simultáneos; si el servidor dice 'límite de conexiones', bajá a 4.	   FTP: with many small files, 8 at a time is fastest; if the server says 'connection limit', go down to 4.
+   borrado:  	   deleted:
+   cambió:  	   changed:
+   nuevo:  	   new:
+   ·   Archivos 	   ·   Files
+   ·   Borrados 	   ·   Deleted
+   ·   Conflictos 	   ·   Conflicts
+   ·   Copiados 	   ·   Copied
+   ·   Distintos 	   ·   Different
+   ·   Errores 	   ·   Errors
+   ·   Faltan en destino 	   ·   Missing in destination
+   ·   Restan 	   ·   Left
+   ·   Revisados 	   ·   Checked
+   ·   Se autoriza en el navegador: al crear se abre una ventana de rclone.	   ·   Authorized in the browser: an rclone window opens when you create it.
+   ·   Se borrarían 	   ·   Would delete
+   ·   Sobran en destino 	   ·   Extra in destination
+   ·   Tiempo 	   ·   Time
+   ·   Ya estaban iguales 	   ·   Already identical
+   ·   usa rclone v	   ·   uses rclone v
+  (raíz)	  (root)
+  (unidad de red)	  (network drive)
+  Archivo de configuración:	  Configuration file:
+  Comando que se va a ejecutar:	  Command to run:
+  Configuración:	  Settings:
+  Consultas y desarrollos a medida: 	  Questions and custom development:
+  Continúa (estuvo en pausa 	  Resumed (was paused for
+  Creando la conexión '	  Creating connection '
+  Ejemplo:  copy C:\\Videos FZ:/subidas -P --transfers 8	  Example:  copy C:\\Videos remote:/uploads -P --transfers 8
+  En esta primera pasada se juntan las dos carpetas: lo que está de un solo lado se copia al otro	  In this first pass both folders are merged: whatever is only on one side is copied to the other
+  En pausa	  Paused
+  Enter = raíz   |   ? = ver carpetas   |   ?ruta = ver carpetas de esa ruta	  Enter = root   |   ? = list folders   |   ?path = list folders in that path
+  Enter) Volver	  Enter) Back
+  Es gratis y lo va a seguir siendo. Si te ahorró tiempo, cualquier aporte nos ayuda a seguir	  It's free and it will stay free. If it saved you time, any contribution helps us keep
+  Escribí la ruta dentro de 	  Type the path inside
+  Escribí los argumentos tal como en CMD, sin la palabra rclone.	  Type the arguments as in CMD, without the word rclone.
+  Escribí o pegá la ruta (ej: D:\\Videos), o Enter para abrir el explorador.	  Type or paste the path (e.g. D:\\Videos), or press Enter to browse.
+  La primera vez descarga la interfaz desde GitHub.	  The first time it downloads the interface from GitHub.
+  Los datos para aportar se van a publicar pronto.	  Contribution details will be published soon.
+  Mantiene iguales las dos carpetas: los cambios de cada lado pasan al otro (también los borrados).	  Keeps both folders identical: changes on each side go to the other (deletions too).
+  P) Modo portátil: copiar la configuración junto al programa	  P) Portable mode: copy the configuration next to the program
+  Para cerrarla y volver al menú: Ctrl+C en esta ventana.	  To close it and go back to the menu: Ctrl+C in this window.
+  Para corregir una conexión: opción 11 (asistente) > e) Editar.	  To fix a connection: option 11 (wizard) > e) Edit.
+  Preparando rclone 	  Preparing rclone
+  Presioná Enter para volver al menú...	  Press Enter to go back to the menu...
+  Se abre rclone en el navegador con usuario y contraseña al azar.	  rclone opens in the browser with a random user and password.
+  Si un archivo cambió en los dos lados, gana el más nuevo y el otro queda como archivo.conflict1.	  If a file changed on both sides, the newest wins and the other is kept as file.conflict1.
+  Si un archivo está en los dos lados y es distinto, ¿cuál se queda?	  If a file is on both sides and differs, which one stays?
+  USDT · red BEP20 (BNB Smart Chain):  	  USDT · BEP20 network (BNB Smart Chain):
+  USDT · red TRC20 (Tron):             	  USDT · TRC20 network (Tron):
+  Windows te va a pedir permiso...	  Windows will ask for permission...
+  creciendo y formándonos como profesionales y emprendedores. Si no te sirvió, no pasa nada:	  growing and learning as professionals and entrepreneurs. If it didn't help you, no worries:
+  echo No encuentro rclone.exe. Abri 	  echo rclone.exe not found. Open
+  en 	  in
+  para eso estamos.	  that's what we're here for.
+  y no se borra nada. Desde la próxima vez, los cambios y los borrados de cada lado pasan al otro.	  and nothing is deleted. From then on, changes and deletions on each side go to the other.
+  ·  por 	  ·  by
+  —  Copiá, respaldá y sincronizá	  —  Copy, back up and sync
+ (empezó 	 (started
+ (no hacía falta copiar nada)	 (nothing needed copying)
+ (quedaron las dos versiones: revisá los archivos .conflict)	 (both versions were kept: check the .conflict files)
+ (solo la primera vez)...	 (first time only)...
+ - elegí la carpeta de 	 - choose the folder for
+ archivos	 files
+ archivos a medio copiar.	 partially copied files.
+ archivos comparados solo por tamaño (sin checksum)	 files compared by size only (no checksum)
+ borrados)	 deleted)
+ cambios  (	 changes  (
+ cambió en los dos lados: gana el más nuevo y el otro queda como copia	 changed on both sides: the newest wins and the other is kept as a copy
+ carpetas en 	 folders in
+ de 	 of
+ el 	 the
+ elementos en la raíz)	 items in the root)
+ elementos)	 items)
+ en 	 in
+ en 1 archivo	 in 1 file
+ en esta PC	 on this PC
+ es de red mapeada y en modo administrador no se ve	 is a mapped network drive and is not visible as administrator
+ libres	 free
+ libres de 	 free of
+ lo prepara en esa PC.\n\n¿Abrir la carpeta?	 prepares it on that PC.\n\nOpen the folder?
+ modificados, 	 modified,
+ no está lista (¿USB desconectado?)	 is not ready (USB unplugged?)
+ nuevos, 	 new,
+ opciones avanzadas	 advanced options
+ se guarda como copia (.conflict)	 is kept as a copy (.conflict)
+ va suelto, directo al destino.	 goes loose, straight into the destination.
+ y rclone).	 and rclone).
+'. Elegí otro nombre.	'. Choose another name.
+(guardada: vacío = no cambiarla)	(saved: leave empty to keep it)
+(ninguna)	(none)
+(no se encontró 	(not found:
+(raíz)	(root)
+(sin elegir)	(not chosen)
+(sin subcarpetas)	(no subfolders)
+). Revisá el registro.	). Check the log.
++  Crear una conexión nueva...	+  Create a new connection...
+, así que se compara por tamaño. Para comparar el contenido tildá 'Comparar descargando'.	, so files are compared by size. To compare contents, tick 'Compare by downloading'.
+, hay 	, there are
+. Doble clic para repetir la tarea.	. Double-click to repeat the task.
+. Revisá los mensajes de arriba.	. Check the messages above.
+.exe una vez en esta PC, o copia rclone.exe a esta carpeta.	.exe once on this PC, or copy rclone.exe into this folder.
+1  (de a uno)	1  (one at a time)
+1 = de a uno, para servidores que aceptan pocas conexiones.	1 = one at a time, for servers that accept few connections.
+4  (recomendado)	4  (recommended)
+:  (ej: videos/2026)	:  (e.g. videos/2026)
+:  (raíz)	:  (root)
+: es una unidad de red mapeada y como administrador no se ve: uso 	: is a mapped network drive and is not visible as administrator: using
+: falla. 	: failed.
+:' creada.	:' created.
+:' guardada y funcionando.	:' saved and working.
+:' se guardó, pero la prueba falló:\n\n	:' was saved, but the test failed:\n\n
+:'?\n\nSolo se borra la configuración de esta PC; los archivos del servidor no se tocan.	:'?\n\nOnly the configuration on this PC is deleted; files on the server are not touched.
+:nombre-del-bucket.	:bucket-name.
+=  igual en los dos      +  falta en el destino      -  sobra en el destino (no está en el origen)      *  distinto      !  error	=  same on both      +  missing in destination      -  extra in destination (not in source)      *  different      !  error
+A dónde van los archivos	Where the files go
+A dónde van los archivos.	Where the files go.
+ACERCA DE Y LICENCIAS	ABOUT AND LICENSES
+APOYAR 	SUPPORT
+ARCHIVOS SIMULTÁNEOS	FILES AT A TIME
+AVANZADO	ADVANCED
+AVISO: 	NOTICE:
+Abre el menú de texto clásico\n(incluye el asistente completo de rclone).	Opens the classic text menu\n(includes the full rclone wizard).
+Abre el registro guardado o la lista de diferencias.	Opens the saved log or the list of differences.
+Abre la interfaz web de rclone en el navegador\n(explorador de archivos, montajes, estadísticas).	Opens the rclone web interface in the browser\n(file explorer, mounts, statistics).
+Abrir registro	Open log
+Abrí las carpetas con la flecha y elegí una.\nSe leen del servidor a medida que las abrís.	Expand the folders with the arrow and pick one.\nThey are read from the server as you open them.
+Access Key ID (Enter = usar credenciales del equipo)	Access Key ID (Enter = use this computer's credentials)
+Acción sugerida para esta ubicación.	Suggested action for this location.
+Acerca de	About
+Acerca de 	About
+Acerca de y licencias	About and licenses
+Activado: los archivos quedan en DESTINO\\	On: files end up in DESTINATION\\
+Actualizar	Refresh
+Administrador	Administrator
+Agrega lo nuevo. No borra nada.	Adds what's new. Never deletes.
+Al retomar, lo que ya se copió no se vuelve a copiar.	When resuming, what was already copied is not copied again.
+Aplicando cambios...	Applying changes...
+Apoyar 	Support
+Apoyar ☕	Support ☕
+Archivo de clave privada (Enter = ninguno / agente SSH)	Private key file (Enter = none / SSH agent)
+Archivo de configuración:  	Configuration file:
+Archivo de log	Log file
+Archivo encontrado (	File found (
+Atención: todo lo que esté en el destino y no en el origen se va a BORRAR.	Warning: everything in the destination that is not in the source will be DELETED.
+Avance: velocidad, tiempo restante, archivos y errores.	Progress: speed, time left, files and errors.
+Aviso: 	Notice:
+Backup con historial	Backup with history
+Binance Pay ID	Binance Pay ID
+Borra la conexión de esta PC.\nLos archivos del servidor no se tocan.	Deletes the connection from this PC.\nFiles on the server are not touched.
+Borrado	Deleted
+Borrado del destino	Deleted from destination
+Borrar	Delete
+Borrar conexión	Delete connection
+Buscando cambios en el 	Looking for changes in the
+CANCELAR	CANCEL
+CLONAR (ESPEJO)	CLONE (MIRROR)
+CLONAR borra del destino todo lo que no esté en el origen.	CLONE deletes from the destination everything that is not in the source.
+COMANDO LIBRE	FREE COMMAND
+CONEXIONES	CONNECTIONS
+CONEXIONES CONFIGURADAS	CONFIGURED CONNECTIONS
+CONEXIÓN NUEVA	NEW CONNECTION
+CONFLICTO	CONFLICT
+CONFLICTO   	CONFLICT
+CONTINUAR	RESUME
+COPIAR	COPY
+Calculando cuánto ocupa...	Calculating size...
+Calcular	Calculate
+Calcular tamaño	Calculate size
+Cambiar los datos de la conexión elegida\n(también con doble clic en la lista).	Change the selected connection\n(or double-click it in the list).
+Cambios de cada lado pasan al otro.	Both sides stay identical.
+Cancelado. Si lo volvés a iniciar, sigue desde donde quedó.	Cancelled. If you start it again, it continues where it left off.
+Cancelar	Cancel
+Carga origen, destino y opciones de esa tarea.\nAl iniciar, lo ya copiado no se vuelve a copiar.	Loads that task's source, destination and options.\nWhen started, what was already copied is not copied again.
+Carpeta borrada	Folder deleted
+Carpeta creada	Folder created
+Carpeta de destino. Si no existe, se crea.\nPodés escribirla, pegarla o arrastrarla.	Destination folder. Created if it doesn't exist.\nYou can type, paste or drag it.
+Carpeta encontrada	Folder found
+Carpeta existente	Existing folder
+Carpeta existente (	Existing folder (
+Carpeta existente (vacía)	Existing folder (empty)
+Carpeta o archivo de origen. Podés escribirla,\npegarla o arrastrarla desde el Explorador.	Source folder or file. You can type,\npaste or drag it from File Explorer.
+Cerrar	Close
+Cerrar sin elegir.	Close without choosing.
+Cerrar sin guardar.	Close without saving.
+Chequeo cortado al iniciar	Check stopped when starting
+Clonar	Clone
+Clonar (espejo)	Clone (mirror)
+Compara el contenido (checksum) además del tamaño y la fecha.\nMás seguro, pero más lento. No sirve con FTP.	Compares contents (checksum) besides size and date.\nSafer but slower. Doesn't work with FTP.
+Compara origen y destino archivo por archivo y lista lo que falta, sobra o es distinto.\nNo copia ni borra nada.	Compares source and destination file by file and lists what's missing, extra or different.\nNothing is copied or deleted.
+Comparados 	Compared
+Comparando con 	Comparing with
+Comparar descargando (FTP)	Compare by downloading (FTP)
+Comparar por checksum	Compare by checksum
+Conectando con 	Connecting to
+Conexiones	Connections
+Conexiones simultáneas máximas (Enter = sin límite)	Maximum simultaneous connections (Enter = no limit)
+Conexiones...	Connections...
+Conexión 	Connection
+Conexión '	Connection '
+Conexión guardada	Connection saved
+Confirmar 	Confirm
+Congela la copia y la sigue desde el mismo punto.\nSi la pausa es larga, un FTP puede cortar: al seguir, reintenta solo.	Freezes the copy and continues from the same point.\nIf the pause is long an FTP server may disconnect: on resume, it retries by itself.
+Consultando espacio libre...	Checking free space...
+Consultas y desarrollos a medida: 	Questions and custom development:
+Contraseña (Enter = sin contraseña)	Password (Enter = no password)
+Contraseña (Enter = usar clave SSH)	Password (Enter = use SSH key)
+Control de acceso (RCLONE_TEST)	Access check (RCLONE_TEST)
+Copia al destino y, cuando cada archivo termina, lo borra del origen.	Copies to the destination and, as each file finishes, deletes it from the source.
+Copia el comando de rclone al portapapeles,\npara usarlo en CMD o PowerShell.	Copies the rclone command to the clipboard,\nto use it in CMD or PowerShell.
+Copia el dato exacto al portapapeles.\nRevisá la red antes de enviar.	Copies the exact value to the clipboard.\nCheck the network before sending.
+Copia lo nuevo y lo modificado del origen al destino.\nNunca borra nada en el destino.	Copies new and modified files from source to destination.\nNever deletes anything in the destination.
+Copia solo los archivos que coincidan.\nSeparados por coma, ej: *.jpg, *.mp4	Copies only matching files.\nComma separated, e.g. *.jpg, *.mp4
+Copia y borra del origen.	Copies, then deletes from source.
+Copiado	Copied
+Copiado (dentro del servidor)	Copied (server-side)
+Copiado (nuevo)	Copied (new)
+Copiado (reemplazó al anterior)	Copied (replaced the old one)
+Copiado a 	Copied to
+Copiar	Copy
+Copiar comando	Copy command
+Copiá, respaldá y sincronizá a la velocidad de tu red  ·  USB  ·  Red  ·  FTP  ·  Nube	Copy, back up and sync at the speed of your network  ·  USB  ·  LAN  ·  FTP  ·  Cloud
+Corriendo como administrador: puede leer y escribir\ncarpetas protegidas del sistema.	Running as administrator: it can read and write\nprotected system folders.
+Corta la operación. Lo ya copiado queda en el destino;\nsi la volvés a iniciar, sigue desde donde quedó.	Stops the operation. What was copied stays in the destination;\nif you start it again, it continues where it left off.
+Crea y borra un archivo de prueba en el destino\npara confirmar que se puede escribir.	Creates and deletes a test file in the destination\nto confirm it can be written.
+Creando la conexión...	Creating the connection...
+Crear la carpeta \u00AB	Create folder \u00AB
+Crear una conexión: FTP, SFTP, SMB, S3, Google Drive, OneDrive...\nCampos vacíos = valores por defecto.	Create a connection: FTP, SFTP, SMB, S3, Google Drive, OneDrive...\nEmpty fields = default values.
+Crear y probar	Create and test
+Creá una con 'Nueva conexión...'	Create one with 'New connection...'
+Cuántas veces reintenta si algo falla\n(corte de red, servidor ocupado).	How many times to retry if something fails\n(network drop, busy server).
+Cuántos archivos se copian a la vez.\n	How many files are copied at the same time.\n
+DESTINO	DESTINATION
+DESTINO:  	DESTINATION:
+DESTINO:   	DESTINATION:
+DESTINO:    	DESTINATION:
+DIFERENCIA	DIFFERENCE
+DIFERENCIA  distinto (	DIFFERENCE  different (
+DIFERENCIA  falta en 	DIFFERENCE  missing in
+De dónde salen los archivos	Where the files come from
+De dónde salen los archivos.	Where the files come from.
+Desactivado: el contenido de 	Off: the contents of
+Descartar	Dismiss
+Disco local	Local disk
+Dominio	Domain
+Dónde están los archivos: esta PC (disco, USB, red)\no una conexión (FTP, S3, celular...). Al final: crear una nueva.	Where the files are: this PC (disk, USB, network)\nor a connection (FTP, S3, phone...). At the end: create a new one.
+Dónde se guardan: esta PC (disco, USB, red)\no una conexión (FTP, S3, celular...). Al final: crear una nueva.	Where they are saved: this PC (disk, USB, network)\nor a connection (FTP, S3, phone...). At the end: create a new one.
+EN PAUSA   ·   	PAUSED   ·
+EXCLUIR	EXCLUDE
+EXTRA RCLONE	EXTRA RCLONE
+Editar conexión 	Edit connection
+Editar...	Edit...
+El comando de rclone que se va a ejecutar.	The rclone command that will run.
+El del DESTINO  (	The DESTINATION one  (
+El del ORIGEN  (	The SOURCE one  (
+El destino no puede estar adentro del origen.	The destination can't be inside the source.
+El destino queda IDÉNTICO al origen.\nTodo lo que está en el destino y no en el origen se BORRA.	The destination becomes IDENTICAL to the source.\nEverything in the destination that is not in the source is DELETED.
+El destino queda igual al origen, pero lo que se borraría o reemplazaría\nse guarda en DESTINO\\_versiones\\fecha. No se pierde nada.	The destination becomes equal to the source, but whatever would be deleted or replaced\nis kept in DESTINATION\\_versiones\\date. Nothing is lost.
+El destino tiene que ser una carpeta, no un archivo	The destination must be a folder, not a file
+El más nuevo (recomendado)	The newest one (recommended)
+El origen y el destino son la misma carpeta.	Source and destination are the same folder.
+El servidor no acepta más conexiones: cerrá otras sesiones o reiniciá el servidor FTP.	The server accepts no more connections: close other sessions or restart the FTP server.
+El servidor no está escuchando en ese puerto: ¿está prendido? ¿es el puerto correcto?	The server is not listening on that port: is it on? Is the port right?
+Elegir carpeta en 	Choose folder in
+Elegir esta carpeta	Choose this folder
+Elegir la carpeta de destino.	Choose the destination folder.
+Elegir un solo archivo...	Choose a single file...
+Elegir una carpeta o un solo archivo.	Choose a folder or a single file.
+Elegir una carpeta...	Choose a folder...
+Elegí	Choose
+Elegí el archivo de ORIGEN	Choose the SOURCE file
+Elegí el origen y el destino para ver el comando de rclone.	Choose source and destination to see the rclone command.
+Elegí la carpeta de DESTINO	Choose the DESTINATION folder
+Elegí la carpeta de ORIGEN	Choose the SOURCE folder
+Elegí origen y destino primero.	Choose source and destination first.
+Elegí una opción	Choose an option
+Empieza la operación elegida.\nAntes de borrar algo, pide confirmación.	Starts the chosen operation.\nIt asks for confirmation before deleting anything.
+Empresa o software del servidor S3: muestra solo las opciones que le corresponden.	Company or software of the S3 server: shows only the options that apply to it.
+En curso: 	Running:
+En esta primera pasada se juntan las dos carpetas: lo que está de un solo lado se copia al otro 	In this first pass both folders are merged: whatever is only on one side is copied to the other
+Endpoint (ej: https://s3.wasabisys.com)	Endpoint (e.g. https://s3.wasabisys.com)
+Error al leer 	Error reading
+Error no reconocido; mirá el detalle de rclone.	Unrecognized error; see the rclone details.
+Es gratis y lo va a seguir siendo. Si te ahorró tiempo, cualquier aporte nos ayuda a seguir 	It's free and it will stay free. If it saved you time, any contribution helps us keep
+Es gratis y lo va a seguir siendo.\nSi te ahorró tiempo, acá podés hacer un aporte (opcional).	It's free and it will stay free.\nIf it saved you time, you can contribute here (optional).
+Es la primera vez que se sincronizan estas dos carpetas	These two folders are being synced for the first time
+Esa letra es una unidad de red mapeada. Como el programa corre como administrador,\nWindows no se la muestra: por eso se usa la ruta de red equivalente, que es la misma carpeta.	That letter is a mapped network drive. Since the program runs as administrator,\nWindows doesn't show it to it: so the equivalent network path is used, which is the same folder.
+Escritura: OK (archivo de prueba creado y borrado)	Write: OK (test file created and deleted)
+Escritura: sin probar	Write: not tested
+Ese archivo tiene las credenciales: no lo compartas.	That file has the credentials: don't share it.
+Espacio OK: 	Space OK:
+Espacio libre: el servidor no lo informa	Free space: the server doesn't report it
+Espacio: NO alcanza (necesita 	Space: NOT enough (needs
+Espejo exacto: BORRA lo que sobra.	Exact mirror: DELETES extras.
+Espejo; lo viejo va a _versiones.	Mirror; old files go to _versiones.
+Esta PC (disco, USB, red)	This PC (disk, USB, network)
+Estado	Status
+Este dato es obligatorio.	This field is required.
+Este programa necesita ejecutarse como ADMINISTRADOR.	This program needs to run as ADMINISTRATOR.
+Este programa necesita ejecutarse como ADMINISTRADOR.\n\nWindows te va a pedir permiso.	This program needs to run as ADMINISTRATOR.\n\nWindows will ask for permission.
+Examinar...	Browse...
+Excluir (ej: *.tmp; Enter = ninguno)	Exclude (e.g. *.tmp; Enter = none)
+Excluir archivos que coincidan (ej: *.tmp; Enter = ninguno)	Exclude matching files (e.g. *.tmp; Enter = none)
+Extraíble (USB)	Removable (USB)
+FALLA      	FAILED
+FALLA:  	FAILED:
+FTP no da checksums: baja cada archivo para comparar\nel contenido byte a byte. Muy lento, pero exacto.	FTP has no checksums: downloads each file to compare\ncontents byte by byte. Very slow but exact.
+FTP no tiene checksums	FTP has no checksums
+Falló la prueba. Revisá los datos con la opción 11 (asistente) o borrala y creala de nuevo.	The test failed. Check the details with option 11 (wizard) or delete it and create it again.
+Falta completar: 	Missing:
+Falta elegir el 	Please choose the
+Falta elegir el DESTINO.	Please choose the DESTINATION.
+Falta elegir el ORIGEN.	Please choose the SOURCE.
+Guarda el registro de la tarea en\nDocumentos\\	Saves the task log in\nDocuments\\
+Guarda esta tarea como .bat en la carpeta del programa,\npara repetirla con doble clic (también en otra PC).	Saves this task as a .bat in the program folder,\nto repeat it with a double-click (also on another PC).
+Guarda la conexión y prueba que funcione.	Saves the connection and tests that it works.
+Guardada, pero la prueba falló: 	Saved, but the test failed:
+Guardada. Probando la conexión...	Saved. Testing the connection...
+Guardado	Saved
+Guardado en 	Saved in
+Guardado en _versiones	Saved in _versiones
+Guardado en _versiones (versión anterior)	Saved in _versiones (previous version)
+Guardando...	Saving...
+Guardar .bat	Save .bat
+Guardar registro	Save log
+Guardar y probar	Save and test
+Guiada      (contraseña, puerto, seguridad...)	Guided      (password, port, security...)
+Guiada      (te pregunto cada opción)	Guided      (I ask about each option)
+Hacer la primera pasada	Run the first pass
+Hay que repetir la primera pasada	The first pass must be repeated
+Hay un problema con el DESTINO:\n\n	There is a problem with the DESTINATION:\n\n
+Hay un problema con el ORIGEN:\n\n	There is a problem with the SOURCE:\n\n
+Hay una operación en curso. ¿Detenerla y salir?	An operation is running. Stop it and exit?
+Hacer la primera pasada	Run the first pass
+INICIAR	START
+INTERFAZ WEB	WEB INTERFACE
+Iguales 	Identical
+Interfaz web	Web interface
+LISTAR CONTENIDO	LIST CONTENTS
+La Access Key no existe en AWS (se borró o se rotó). Cargá una nueva.	The Access Key doesn't exist in AWS (deleted or rotated). Enter a new one.
+La Secret Access Key es incorrecta.	The Secret Access Key is wrong.
+La conexión '	Connection '
+La conexión funciona.	The connection works.
+La conexión no existe en el archivo de configuración.	The connection doesn't exist in the configuration file.
+La contraseña guardada está dañada o sin ofuscar: editá la conexión y volvé a escribirla.	The saved password is damaged or not obscured: edit the connection and type it again.
+La ruta no es válida	The path is not valid
+La unidad 	Drive
+La última tarea quedó a medias	The last task was left unfinished
+La última tarea se canceló	The last task was cancelled
+La última tarea terminó con errores	The last task finished with errors
+Las credenciales no tienen permiso para listar. Si la clave es de un solo bucket, usá 	The credentials have no permission to list. If the key is for a single bucket, use
+Las rutas son demasiado largas para Sincronizar en los dos sentidos.\n\n	The paths are too long for two-way Sync.\n\n
+Las rutas son demasiado largas: Windows no admite el nombre del archivo de control que arma rclone. Usá rutas más cortas.	The paths are too long: Windows can't handle the name of the control file rclone creates. Use shorter paths.
+Las unidades de red mapeadas no se ven como administrador:\nusa la ruta \\\\servidor\\carpeta equivalente.	Mapped network drives aren't visible as administrator:\nit uses the equivalent \\\\server\\folder path.
+Leyendo 	Reading
+Leyendo los dos lados...	Reading both sides...
+Libres 	Free
+Licencias	Licenses
+Limpiando archivos a medio copiar...	Cleaning up partially copied files...
+Lista diferencias. No cambia nada.	Lists differences. Changes nothing.
+Listo para empezar	Ready to start
+Listo: se borraron 	Done: deleted
+Lo que se borre o reemplace en el destino queda en 	Whatever is deleted or replaced in the destination is kept in
+Lo que sobre o se reemplace en el destino se mueve a _versiones (no se pierde).\n	Extra or replaced files in the destination are moved to _versiones (nothing is lost).\n
+Los archivos se borran del origen cuando terminan de copiarse.	Files are deleted from the source once copied.
+Los archivos se van a BORRAR del origen después de copiarlos.\n	Files will be DELETED from the source after copying them.\n
+Los cambios y los BORRADOS de cada lado pasan al otro.	Changes and DELETIONS on each side go to the other.
+Los cambios y los BORRADOS de cada lado pasan al otro.\n	Changes and DELETIONS on each side go to the other.\n
+Los campos vacíos usan el valor por defecto de rclone.   * = obligatorio	Empty fields use rclone's default value.   * = required
+Los datos para aportar se van a publicar pronto. ¡Gracias por querer sumar!	Contribution details will be published soon. Thanks for wanting to help!
+Límite de velocidad (ej: 10M = 10 MB/s; Enter = sin límite)	Speed limit (e.g. 10M = 10 MB/s; Enter = no limit)
+M = MB por segundo (ej: 10M). Podés escribir otro valor.	M = MB per second (e.g. 10M). You can type another value.
+MOVER	MOVE
+MOVER borra los archivos del origen después de copiarlos.	MOVE deletes the files from the source after copying them.
+Menú de consola...	Console menu...
+Modo portátil activo: se usa el rclone.conf que está junto al programa.	Portable mode on: using the rclone.conf next to the program.
+Mostrar también las 	Also show the
+Mostrar también las opciones avanzadas	Also show the advanced options
+Mover	Move
+Movido	Moved
+Muestra en el registro qué copiaría o borraría,\nsin tocar ningún archivo. Ideal antes de Clonar o Mover.	Shows in the log what it would copy or delete,\nwithout touching any file. Ideal before Clone or Move.
+Más = más rápido con muchos archivos chicos.\n	More = faster with many small files.\n
+No	No
+No copia los archivos que coincidan.\nSeparados por coma, ej: *.tmp, Thumbs.db	Doesn't copy matching files.\nComma separated, e.g. *.tmp, Thumbs.db
+No encontré el archivo de configuración actual.	Couldn't find the current configuration file.
+No existe en 	Doesn't exist in
+No existe: 	Doesn't exist:
+No existe: se va a crear	Doesn't exist: it will be created
+No existe: se va a crear al copiar	Doesn't exist: it will be created when copying
+No hay cambios	No changes
+No hay cambios: las dos carpetas ya estaban iguales	No changes: both folders were already identical
+No hay conexiones configuradas. Creá una con la opción 8.	No connections configured. Create one with option 8.
+No hay ninguna unidad 	There is no drive
+No pisar más nuevos	Don't overwrite newer
+No quedaron archivos a medio copiar.	No partially copied files were left.
+No se borra nada en el destino.	Nothing is deleted in the destination.
+No se eligió carpeta.	No folder chosen.
+No se encuentra el servidor: revisá el nombre.	Server not found: check the name.
+No se llega al servidor: revisá la IP, que estés en la misma red y el firewall.	Can't reach the server: check the IP, that you're on the same network, and the firewall.
+No se pudieron limpiar los temporales: 	Couldn't clean up the temporary files:
+No se pudo abrir el menú de conexiones: 	Couldn't open the connections menu:
+No se pudo calcular el tamaño	Couldn't calculate the size
+No se pudo guardar el registro: 	Couldn't save the log:
+No se pudo iniciar rclone: 	Couldn't start rclone:
+No se pudo leer: 	Couldn't read:
+No se pudo pausar: 	Couldn't pause:
+No se pudo preparar rclone: 	Couldn't prepare rclone:
+No se puede acceder a la ruta de red 	Can't access the network path
+No se puede crear la carpeta en esa ubicación	Can't create the folder in that location
+Nombre	Name
+Nombre corto para reconocerla (sin espacios), ej: celular, nas, backup-s3.	Short name to recognize it (no spaces), e.g. phone, nas, backup-s3.
+Nombre inválido: usá letras, números, guion, punto o guion bajo (sin espacios).	Invalid name: use letters, numbers, hyphen, dot or underscore (no spaces).
+Nombre para esta conexión (letras, números, - o _)	Name for this connection (letters, numbers, - or _)
+Nota:	Note:
+Nota: 	Note:
+Nueva conexión	New connection
+Nueva conexión...	New connection...
+OK  (	OK  (
+OPERACIONES	OPERATIONS
+OPERACIÓN: 	OPERATION:
+OPERACIÓN:  	OPERATION:
+ORIGEN	SOURCE
+ORIGEN:   	SOURCE:
+ORIGEN:    	SOURCE:
+ORIGEN:     	SOURCE:
+Oculta este aviso.	Hides this notice.
+Opciones de rclone tal cual se escriben en consola\n(para usuarios avanzados), ej: --max-age 7d	rclone options exactly as typed in a console\n(for advanced users), e.g. --max-age 7d
+Opciones extra de rclone (avanzado; Enter = ninguna)	Extra rclone options (advanced; Enter = none)
+Opciones poco usadas: tiempos de espera, cifrado, proxies...\nNormalmente no hace falta tocarlas.	Rarely used options: timeouts, encryption, proxies...\nUsually you don't need to touch them.
+Opción	Option
+Opción inválida.	Invalid option.
+PAUSAR	PAUSE
+PRIMERA VEZ CON ESTAS CARPETAS	FIRST TIME WITH THESE FOLDERS
+PROBAR CONEXIONES	TEST CONNECTIONS
+Permiso de escritura: OK	Write permission: OK
+Permiso de lectura: OK	Read permission: OK
+Permiso denegado. Hacé clic derecho > 'Ejecutar como administrador'.	Permission denied. Right-click > 'Run as administrator'.
+Por defecto  (recomendada, muestra el progreso)	Default  (recommended, shows progress)
+Por defecto  (solo servidor y usuario, sin contraseña)	Default  (server and user only, no password)
+Por defecto (	Default (
+Preparando...	Preparing...
+Primera pasada: lo del ORIGEN va al DESTINO...	First pass: SOURCE content goes to the DESTINATION...
+Primera pasada: lo que solo está en el DESTINO va al ORIGEN...	First pass: what is only in the DESTINATION goes to the SOURCE...
+Primera sincronización completa	First sync complete
+Primera sincronización de estas carpetas	First sync of these folders
+Probando escritura...	Testing write access...
+Probando...	Testing...
+Probar escritura	Test write access
+Probar la elegida	Test selected
+Probar todas	Test all
+Problema con el certificado TLS: editá la conexión y aceptá certificados autofirmados.	TLS certificate problem: edit the connection and accept self-signed certificates.
+Proveedor	Provider
+Prueba cada conexión y muestra por qué falla la que falle.	Tests each connection and shows why any one fails.
+Puede ser un apagón, un reinicio o que se cerró el programa.\n	It may be a power cut, a restart, or the program being closed.\n
+Puerto	Port
+QUÉ LISTAR	WHAT TO LIST
+QUÉ MEDIR	WHAT TO MEASURE
+Qué mostrar	What to show
+REINTENTOS	RETRIES
+RESUMEN	SUMMARY
+Recorre la carpeta remota para saber cuánto ocupa.\nPuede tardar con muchos archivos (usa una sola conexión).	Walks the remote folder to find its size.\nMay take a while with many files (uses a single connection).
+Red 	Network
+Registro: cada archivo copiado, borrado o con error.\nVerde = copiado · Naranja = borrado · Rojo = error.	Log: every file copied, deleted or with an error.\nGreen = copied · Orange = deleted · Red = error.
+Región	Region
+Reintentos si algo falla	Retries if something fails
+Retomar	Resume
+Revisando...	Checking...
+Revisá bien la red antes de enviar: TRC20 y BEP20 no son lo mismo.	Double-check the network before sending: TRC20 and BEP20 are not the same.
+Ruta en 	Path in
+Ruta local	Local path
+SIMULACIÓN: muestra lo que haría, sin cambiar nada.   	DRY RUN: shows what it would do, without changing anything.
+SINCRONIZAR (BIDIRECCIONAL)	SYNC (TWO-WAY)
+SOLO INCLUIR	ONLY INCLUDE
+Salir	Exit
+Se 	Would
+Se borraría	Would delete
+Se borraría del destino	Would delete from destination
+Se borraría la carpeta	Would delete the folder
+Se conecta y lista la raíz para ver si funciona.	Connects and lists the root to see if it works.
+Se copiaría	Would copy
+Se frenó	Stopped
+Se frenó la sincronización: 	Stopped the sync:
+Se frenó por seguridad: iba a borrar más de la mitad de los archivos de un lado. Revisá las carpetas; si es correcto, agregá --force en Extra.	Stopped for safety: it was about to delete more than half of the files on one side. Check the folders; if it's correct, add --force in Extra.
+Se frenó: hace falta repetir la primera pasada. Al volver a INICIAR se va a ofrecer.	Stopped: the first pass must be repeated. It will be offered when you press START again.
+Se guardaría en _versiones	Would save in _versiones
+Se movería	Would move
+Se va a BORRAR del destino todo lo que no esté en el origen.\n	Everything in the destination that is not in the source will be DELETED.\n
+Secret Access Key	Secret Access Key
+Seguridad extra para Sincronizar: solo arranca si encuentra un archivo\n	Extra safety for Sync: it only starts if it finds a file\n
+Seleccionado:  	Selected:
+Servidor	Server
+Servidor (ej: ftp.miempresa.com o 192.168.0.10)	Server (e.g. ftp.mycompany.com or 192.168.0.10)
+Servidor (nombre o IP, sin \\\\)	Server (name or IP, without \\\\)
+Si en el destino hay una versión más nueva\nde un archivo, no la reemplaza.	If the destination has a newer version\nof a file, it doesn't replace it.
+Si un archivo cambió en los dos lados, gana el más nuevo y el otro queda como archivo.conflict1.\n	If a file changed on both sides, the newest wins and the other is kept as file.conflict1.\n
+Si un archivo cambió en los dos lados, gana el más nuevo y el otro queda como archivo.conflict1.\nLa primera vez se juntan las dos carpetas sin borrar nada.	If a file changed on both sides, the newest wins and the other is kept as file.conflict1.\nThe first time, both folders are merged without deleting anything.
+Si un archivo está en los dos lados y es distinto, ¿cuál se queda?	If a file is on both sides and differs, which one stays?
+Simulación (no cambia nada)	Dry run (changes nothing)
+Simulación activada: se va a mostrar qué haría, sin cambiar nada.	Dry run on: it will show what it would do, without changing anything.
+Simulación terminada	Dry run finished
+Simulando: 	Dry run:
+Simular primera pasada	Dry-run the first pass
+Sin	No
+Sin límite	No limit
+Sin permiso de escritura: 	No write permission:
+Sin permiso de lectura sobre el archivo	No read permission on the file
+Sin permiso de lectura sobre la carpeta	No read permission on the folder
+Sin permisos de administrador: algunas carpetas\nprotegidas pueden dar 'acceso denegado'.	Without administrator rights: some protected\nfolders may give 'access denied'.
+Sincronización completa	Sync complete
+Sincronización completa ✔	Sync complete ✔
+Sincronización frenada: hace falta repetir la primera pasada. Tocá INICIAR y se va a ofrecer.	Sync stopped: the first pass must be repeated. Press START and it will be offered.
+Sincronizar (bidireccional)	Sync (two-way)
+Sincronizar (bidireccional): mantiene iguales las dos carpetas,\nlos cambios de cada lado pasan al otro (también los borrados).\n	Sync (two-way): keeps both folders identical,\nchanges on each side go to the other (deletions too).\n
+Sincronizar ⇄	Sync ⇄
+Solo compara: no copia ni borra nada.	Compare only: nothing is copied or deleted.
+Solo incluir (ej: *.mp4; Enter = todos)	Only include (e.g. *.mp4; Enter = all)
+Solo incluir archivos que coincidan (ej: *.jpg; Enter = todos)	Only include matching files (e.g. *.jpg; Enter = all)
+Solo incluir archivos que coincidan (ej: *.mp4; Enter = todos)	Only include matching files (e.g. *.mp4; Enter = all)
+Solo modificados en los últimos... (ej: 7d, 12h; Enter = todos)	Only modified in the last... (e.g. 7d, 12h; Enter = all)
+Sí	Yes
+Tamaño: 	Size:
+Tamaño: sin calcular	Size: not calculated
+Tarea cargada. Esperá los chequeos de origen y destino y tocá INICIAR: sigue desde donde quedó.	Task loaded. Wait for the source and destination checks and press START: it continues where it left off.
+Tarea guardada en 	Task saved in
+Tarea guardada en la carpeta del programa:\n\n	Task saved in the program folder:\n\n
+Terminado	Finished
+Terminó bien.	Finished OK.
+Terminó con errores (código 	Finished with errors (code
+Tipo	Type
+Tipo de servidor o servicio. Arriba los más usados.	Server or service type. The most used are at the top.
+Todas las conexiones responden.	All connections respond.
+Todavía se están revisando el origen o el destino.	Source or destination are still being checked.
+Tope de velocidad para no saturar la red.\n	Speed cap so the network isn't saturated.\n
+Transferencias simultáneas	Simultaneous transfers
+Tus conexiones. Doble clic para editar una.	Your connections. Double-click to edit one.
+URL (ej: https://nube.miempresa.com/remote.php/dav/files/usuario)	URL (e.g. https://cloud.mycompany.com/remote.php/dav/files/user)
+USDT  ·  red BEP20 (BNB Smart Chain)	USDT  ·  BEP20 network (BNB Smart Chain)
+USDT  ·  red TRC20 (Tron)	USDT  ·  TRC20 network (Tron)
+Unidad	Drive
+Unidad de red	Network drive
+Unidad no válida: 	Invalid drive:
+Usar la carpeta marcada.	Use the selected folder.
+Usar la ruta de red	Use network path
+Usar la ruta de red 	Use network path
+Usuario	User
+Usuario (Enter = ninguno)	User (Enter = none)
+Usuario normal	Standard user
+Usuario o contraseña incorrectos.	Wrong user or password.
+Usá solo letras, números, guion, punto o guion bajo.	Use only letters, numbers, hyphen, dot or underscore.
+VELOCIDAD MÁX.	MAX SPEED
+VER TAMAÑO	SHOW SIZE
+VERIFICAR	VERIFY
+Ver lista de diferencias	See list of differences
+Ver, crear, editar, probar o borrar conexiones\n(FTP, SFTP, S3, Google Drive, OneDrive...).	View, create, edit, test or delete connections\n(FTP, SFTP, S3, Google Drive, OneDrive...).
+Verificación  	Verification
+Verificación OK: origen y destino coinciden	Verification OK: source and destination match
+Verificación terminada: HAY DIFERENCIAS	Verification finished: THERE ARE DIFFERENCES
+Verificar	Verify
+Versión, autor y licencias (	Version, author and licenses (
+Volver a la ventana principal.	Back to the main window.
+Vuelve a leer las conexiones y a revisar\norigen y destino.	Reloads the connections and rechecks\nsource and destination.
+Ya existe una conexión '	A connection already exists: '
+\\ (como al arrastrar la carpeta en Windows).\n	\\ (like dragging the folder in Windows).\n
+\\registros.	\\registros.
+\nConsejo: tildá 'Simulación' primero para ver qué va a pasar.	\nTip: tick 'Dry run' first to see what will happen.
+\n\nCon doble clic se repite. Si llevás la carpeta a otra PC, el .bat busca rclone.exe al lado suyo 	\n\nDouble-click it to repeat. If you take the folder to another PC, the .bat looks for rclone.exe next to it
+\n\nPodés corregirla con Conexiones > Editar.	\n\nYou can fix it with Connections > Edit.
+\n¿Iniciar?	\nStart?
+\u00BB adentro	\u00BB inside
+acceso denegado	access denied
+archivos faltan del otro lado	files missing on the other side
+archivos iguales	identical files
+cargando...	loading...
+contenido	contents
+creciendo y formándonos como profesionales y emprendedores. Si no te sirvió, no pasa nada: para eso estamos.	growing and learning as professionals and entrepreneurs. If it didn't help you, no worries: that's what we're here for.
+destino	destination
+diferencias encontradas	differences found
+ej: D:\\Fotos   o arrastrá acá una carpeta o archivo	e.g. D:\\Photos   or drag a folder or file here
+ej: E:\\Backup\\Fotos   o arrastrá acá una carpeta	e.g. E:\\Backup\\Photos   or drag a folder here
+el DESTINO	the DESTINATION
+el ORIGEN (sobra en el destino)	the SOURCE (extra in destination)
+las carpetas	the folders
+llamado RCLONE_TEST en los dos lados (así no sincroniza contra un disco\nequivocado o desconectado). Primero creá ese archivo en las dos carpetas.	named RCLONE_TEST on both sides (so it never syncs against a wrong\nor disconnected disk). First create that file in both folders.
+más de 1000	more than 1000
+no admite nombres de más de 255 caracteres. Usá carpetas con rutas más cortas.	doesn't allow names longer than 255 characters. Use folders with shorter paths.
+o donde 	or where
+obligatorio	required
+origen	source
+origen y destino no tienen un checksum en común	source and destination have no checksum in common
+por 	by
+por defecto: 	default:
+probando...	testing...
+rclone (incluido dentro de 	rclone (included inside
+rclone guarda un archivo de control cuyo nombre lleva las dos rutas completas, y Windows 	rclone saves a control file whose name contains both full paths, and Windows
+rclone necesita volver a comparar todo desde cero	rclone needs to compare everything again from scratch
+rclone no pudo crear la conexión (código 	rclone couldn't create the connection (code
+rclone no pudo guardar la conexión: 	rclone couldn't save the connection:
+rclone terminó con código 	rclone finished with code
+rclone.exe no está incluido ni junto al programa.	rclone.exe is not included nor next to the program.
+rem Creado por 	rem Created by
+renombrado a 	renamed to
+si la volvés a iniciar, sigue desde donde quedó.	if you start it again, it continues where it left off.
+sí	yes
+tamaño	size
+vacío = por defecto	empty = default
+vacío = sin contraseña	empty = no password
+y no se borra nada. Desde la próxima vez, los cambios y los borrados de cada lado pasan al otro.	and nothing is deleted. From then on, changes and deletions on each side go to the other.
+¿Abrir?	Open?
+¿Aceptar certificados autofirmados o inválidos?	Accept self-signed or invalid certificates?
+¿Borrar la conexión '	Delete connection '
+¿Cancelar la operación?\n\nLo que ya se copió queda en el destino; 	Cancel the operation?\n\nWhat was already copied stays in the destination;
+¿Comparar el contenido descargándolo? (para FTP, que no tiene checksums)	Compare contents by downloading? (for FTP, which has no checksums)
+¿Comparar por checksum en vez de fecha y tamaño? (más lento)	Compare by checksum instead of date and size? (slower)
+¿Comparar solo por tamaño? (rápido)	Compare by size only? (fast)
+¿Control de acceso? (solo arranca si hay un archivo RCLONE_TEST en los dos lados)	Access check? (only starts if there is an RCLONE_TEST file on both sides)
+¿Desactivar EPSV? (solo si un servidor viejo se cuelga al listar)	Disable EPSV? (only if an old server hangs when listing)
+¿Ejecutar ahora?	Run now?
+¿Guardar este comando como .bat para repetirlo con doble clic?	Save this command as a .bat to repeat it with a double-click?
+¿Guardar este comando como .bat para repetirlo?	Save this command as a .bat to repeat it?
+¿Guardar un registro (log) en un archivo?	Save a log to a file?
+¿Incluir subcarpetas?	Include subfolders?
+¿Mostrar el detalle de cada archivo? (-v)	Show details for each file? (-v)
+¿No pisar archivos que en el destino sean más nuevos? (--update)	Don't overwrite files that are newer in the destination? (--update)
+¿Probar la conexión ahora?	Test the connection now?
+¿QUÉ QUERÉS HACER?	WHAT DO YOU WANT TO DO?
+¿Simular primero sin cambiar nada? (dry-run)	Dry-run first without changing anything? (dry-run)
+¿Simular primero sin copiar nada? (dry-run)	Dry-run first without copying anything? (dry-run)
+¿Solo revisar que lo del origen esté en el destino? (--one-way)	Only check that the source content is in the destination? (--one-way)
+●  Administrador	●  Administrator
+●  Sin administrador	●  Not administrator
+⚠  Revisá bien la red antes de enviar: TRC20 y BEP20 no son lo mismo y un envío a la red equivocada se pierde.	⚠  Double-check the network before sending: TRC20 and BEP20 are not the same, and a transfer to the wrong network is lost.
+✔ Copiado	✔ Copied
+ (S/n)	 (Y/n)
+ (s/N)	 (y/N)
+Esperá a que termine la operación para cambiar el idioma.	Wait for the operation to finish before changing the language.
+Aviso legal	Legal notice
+Antes de empezar, leé y aceptá este aviso:	Before you start, please read and accept this notice:
+Leí el aviso legal y lo acepto	I have read and accept the legal notice
+Acepto	I accept
+¿Leíste el aviso legal y lo aceptás?	Have you read and do you accept the legal notice?
+Los dos lados quedan iguales.	Both sides stay identical.
+Espejo: BORRA lo que sobra.	Mirror: DELETES extras.
+Se quitó el bloqueo que había dejado una sincronización cortada.	Removed the lock left by an interrupted sync.
+ cambió en los dos lados	 changed on both sides
+      los dos lados ya eran iguales: no es un conflicto	      both sides were already identical: not a conflict
+ elemento)	 item)
+Creado por: 	Created by: 
+Contacto: 	Contact: 
+Usa rclone v	Uses rclone v
+Abre tu programa de correo para escribir. Si no tenés uno configurado, copiá la dirección.	Opens your email app to write. If you don't have one set up, copy the address.
+(sin red)	(no network)
+Prueba en esta PC (127.0.0.1): no hace falta el firewall.	Test on this PC (127.0.0.1): the firewall is not needed.
+Sin administrador no se puede abrir el Firewall de Windows: si no aparecen equipos o no conecta, abrí CopyLightRay como administrador.	Without administrator rights the Windows Firewall can't be opened: if no PCs appear or it doesn't connect, run CopyLightRay as administrator.
+No se pudo crear la regla del Firewall de Windows (netsh). Si otro firewall o antivirus controla la red, permití los puertos 47100-47110 en la red local.	Couldn't create the Windows Firewall rule (netsh). If another firewall or antivirus controls the network, allow ports 47100-47110 on the local network.
+Los puertos 47101 a 47110 están ocupados. Cerrá otras copias de CopyLightRay que estén compartiendo.	Ports 47101 to 47110 are in use. Close other copies of CopyLightRay that are sharing.
+El servidor se detuvo.	The server stopped.
+Código incorrecto desde 	Wrong code from
+Demasiados códigos incorrectos: se dejó de compartir por seguridad.	Too many wrong codes: sharing was stopped for safety.
+Conectado: 	Connected:
+Recibido: 	Received:
+Discovery: PCs en la misma red	Discovery: PCs on the same network
+Discovery: conectá dos PCs de la misma red	Discovery: connect two PCs on the same network
+Abrí CopyLightRay en las dos PCs. En una, compartí una carpeta; en la otra, elegila de la lista y escribí el código. Sin cables, sin configurar nada.	Open CopyLightRay on both PCs. On one, share a folder; on the other, pick it from the list and type the code. No cables, nothing to set up.
+Preparando el Firewall de Windows...	Preparing the Windows Firewall...
+Como administrador, CopyLightRay abre los puertos 47100 a 47110 solo para tu red local\n(no para internet) y los vuelve a cerrar al cerrar esta ventana.	As administrator, CopyLightRay opens ports 47100 to 47110 for your local network only\n(not for the internet) and closes them again when you close this window.
+Usa SFTP (FTP cifrado). No se guarda nada: el código cambia cada vez y la conexión dura mientras la otra PC siga compartiendo.	Uses SFTP (encrypted FTP). Nothing is saved: the code changes every time and the connection lasts while the other PC keeps sharing.
+1 · Compartir una carpeta de esta PC	1 · Share a folder of this PC
+La otra PC la va a ver en su lista. Elegí qué puede hacer con ella.	The other PC will see it in its list. Choose what it can do with it.
+Carpeta a compartir:	Folder to share:
+La carpeta que va a ver la otra PC. Solo esa carpeta y lo que tiene adentro:\nel resto de esta PC no se ve.	The folder the other PC will see. Only that folder and what's inside it:\nthe rest of this PC is not visible.
+Solo leer  ·  esta PC es el ORIGEN	Read only  ·  this PC is the SOURCE
+Leer y escribir  ·  esta PC es el DESTINO	Read and write  ·  this PC is the DESTINATION
+La otra PC puede copiar desde esta carpeta, pero no puede cambiar ni borrar nada.	The other PC can copy from this folder, but it can't change or delete anything.
+La otra PC puede copiar hacia esta carpeta, y también cambiar o borrar archivos\n(por ejemplo con Clonar, Mover o Sincronizar). Usalo solo con PCs de confianza.	The other PC can copy into this folder, and also change or delete files\n(for example with Clone, Move or Sync). Use it only with PCs you trust.
+Se dejó de compartir.	Sharing stopped.
+Código para la otra PC:	Code for the other PC:
+Escribilo en la otra PC (con o sin guion, mayúsculas o minúsculas).\nCambia cada vez que empezás a compartir.	Type it on the other PC (with or without the dash, upper or lower case).\nIt changes every time you start sharing.
+Quién se conectó y qué archivos llegaron.	Who connected and which files arrived.
+2 · Usar una carpeta de otra PC	2 · Use a folder of another PC
+Las PCs que están compartiendo en esta red aparecen solas en la lista.	PCs sharing on this network appear in the list by themselves.
+Equipo	PC
+Carpeta	Folder
+Permiso	Access
+Elegí la PC y escribí el código que muestra su pantalla.	Pick the PC and type the code shown on its screen.
+Buscando en la red...	Searching the network...
+IP de la otra PC:	Other PC's IP:
+Se completa al elegir una PC de la lista. Si no aparece (algunas redes bloquean los avisos),\nescribí la IP que muestra la otra PC debajo del código.	Filled in when you pick a PC from the list. If it doesn't appear (some networks block the announcements),\ntype the IP the other PC shows under its code.
+Conectar	Connect
+Código:	Code:
+El código de 8 caracteres que muestra la otra PC.	The 8-character code shown on the other PC.
+Usar como ORIGEN	Use as SOURCE
+Usar como DESTINO	Use as DESTINATION
+Copiar desde la carpeta de la otra PC hacia esta PC.\nQueda elegida como ORIGEN en la ventana principal.	Copy from the other PC's folder to this PC.\nIt becomes the SOURCE in the main window.
+Copiar desde esta PC hacia la carpeta de la otra PC.\nQueda elegida como DESTINO en la ventana principal.	Copy from this PC to the other PC's folder.\nIt becomes the DESTINATION in the main window.
+✓ Firewall de Windows: puertos 47100-47110 abiertos solo para tu red local, hasta que cierres esta ventana.	✓ Windows Firewall: ports 47100-47110 open for your local network only, until you close this window.
+No se pudo escuchar la red: 	Couldn't listen on the network:
+Solo leer	Read only
+Leer y escribir	Read and write
+1 PC compartiendo en la red.	1 PC sharing on the network.
+ PCs compartiendo en la red.	 PCs sharing on the network.
+Carpeta a compartir con la otra PC	Folder to share with the other PC
+Elegí una carpeta que exista en esta PC.	Choose a folder that exists on this PC.
+Con «Leer y escribir», la otra PC puede cambiar y borrar archivos de:\n\n	With "Read and write", the other PC can change and delete files in:\n\n
+\n\nCompartila solo con una PC de confianza. ¿Seguir?	\n\nShare it only with a PC you trust. Continue?
+Compartiendo (solo leer): 	Sharing (read only):
+Compartiendo (leer y escribir): 	Sharing (read and write):
+Dejar de compartir	Stop sharing
+Empezar a compartir	Start sharing
+Corta el acceso de la otra PC y cierra el puerto.	Cuts off the other PC's access and closes the port.
+Muestra un código para escribir en la otra PC. Mientras esta ventana esté abierta,\nla carpeta se puede usar desde la otra PC.	Shows a code to type on the other PC. While this window is open,\nthe folder can be used from the other PC.
+Esta PC: 	This PC:
+puerto 	port
+Elegí una PC de la lista o escribí su IP.	Pick a PC from the list or type its IP.
+El código tiene 8 caracteres, como K7P4-9QXM.	The code has 8 characters, like K7P4-9QXM.
+La IP no es válida (ejemplo: 192.168.0.25).	The IP is not valid (example: 192.168.0.25).
+✓ Conectado con 	✓ Connected to
+ elemento	 item
+ elementos	 items
+. Solo lectura: se puede usar como ORIGEN.	. Read only: it can be used as SOURCE.
+Código incorrecto. Revisalo en la pantalla de la otra PC (cambia cada vez que empieza a compartir).	Wrong code. Check it on the other PC's screen (it changes every time sharing starts).
+La otra PC no está compartiendo (o cambió de puerto). Tocá «Empezar a compartir» allá.	The other PC isn't sharing (or changed port). Click "Start sharing" there.
+No responde. Revisá que las dos PCs estén en la misma red y que la otra tenga CopyLightRay abierto como administrador (para el firewall).	No answer. Check that both PCs are on the same network and that the other one has CopyLightRay open as administrator (for the firewall).
+No se pudo conectar: 	Couldn't connect:
+Se va a dejar de compartir y la otra PC pierde el acceso. ¿Cerrar?	Sharing will stop and the other PC will lose access. Close?
+Discovery ⇄	Discovery ⇄
+Conectar con otra PC de la misma red que tenga CopyLightRay:\ncompartir una carpeta de esta PC, o usar como origen o destino una carpeta de la otra.\nSin cables y sin configurar nada: solo un código.	Connect with another PC on the same network that has CopyLightRay:\nshare a folder of this PC, or use a folder of the other one as source or destination.\nNo cables and nothing to set up: just a code.
+Esta tarea usaba una carpeta de otra PC (Discovery). Volvé a conectar desde Discovery ⇄ con el código nuevo y después tocá Retomar: lo ya copiado no se repite.	This task used a folder of another PC (Discovery). Connect again from Discovery ⇄ with the new code and then click Resume: what was already copied isn't copied again.
+ORIGEN: carpeta de 	SOURCE: folder of
+DESTINO: carpeta de 	DESTINATION: folder of
+. Elegí el otro lado y la operación, y tocá INICIAR.	. Choose the other side and the operation, then click START.
+Una conexión de Discovery dura solo mientras la otra PC comparte, y el código cambia cada vez: no se puede guardar en un .bat.\nPara repetir la tarea, volvé a conectar desde Discovery.	A Discovery connection only lasts while the other PC is sharing, and the code changes every time: it can't be saved as a .bat.\nTo repeat the task, connect again from Discovery.
+otra PC · Discovery	other PC · Discovery
+No se pudo crear la regla del Firewall de Windows (netsh). Si otro firewall o antivirus controla la red, permití los puertos 47100-47120 en la red local.	Couldn't create the Windows Firewall rule (netsh). If another firewall or antivirus controls the network, allow ports 47100-47120 on the local network.
+No se pudo atender consultas directas por IP: 	Couldn't answer direct queries by IP:
+Intento de conexión rechazado desde 	Connection attempt rejected from
+Como administrador, CopyLightRay abre los puertos 47100 a 47120 solo para tu red local\n(no para internet) y los vuelve a cerrar al cerrar esta ventana.	As administrator, CopyLightRay opens ports 47100 to 47120 for your local network only\n(not for the internet) and closes them again when you close this window.
+Usarlo igual en esta red...	Use it on this network anyway...
+Solo si confiás en todos los que están en esta red\n(por ejemplo, la red de tu casa marcada como pública por error).	Only if you trust everyone on this network\n(for example, your home network marked as public by mistake).
+Estás en una red pública	You're on a public network
+: otros pueden ver tu PC. Discovery queda apagado en esta red; usalo solo en redes de confianza.	: others can see your PC. Discovery stays off on this network; use it only on trusted networks.
+Windows marca esta red como Pública (bar, aeropuerto, hotel...).\nSi es tu red de confianza, podés permitirlo con el botón de la derecha.	Windows marks this network as Public (café, airport, hotel...).\nIf it's a network you trust, you can allow it with the button on the right.
+✓ Firewall de Windows: abierto también en esta red pública (lo confirmaste), solo para la red local, hasta que cierres esta ventana.	✓ Windows Firewall: also open on this public network (you confirmed it), for the local network only, until you close this window.
+✓ Firewall de Windows: puertos 47100-47120 abiertos solo para tu red local, hasta que cierres esta ventana.	✓ Windows Firewall: ports 47100-47120 open for your local network only, until you close this window.
+En un bar, aeropuerto u hotel, otras personas conectadas pueden ver tu PC en la lista e intentar conectarse. El código y la clave protegen la carpeta, pero lo más seguro es usar Discovery solo en redes de confianza.\n\n¿Usarlo igual en esta red?	In a café, airport or hotel, other people on the network can see your PC in the list and try to connect. The code and the key protect the folder, but the safest choice is to use Discovery only on trusted networks.\n\nUse it on this network anyway?
+Verificando que sea la PC correcta...	Checking that it's the right PC...
+El código no corresponde a esta PC. Revisá el código en la pantalla de la otra PC. Si es correcto, puede ser otra PC haciéndose pasar por ella: no te conectes. No se envió nada.	The code doesn't match this PC. Check the code on the other PC's screen. If it's correct, another PC may be pretending to be it: don't connect. Nothing was sent.
+Esa IP no responde como una PC compartiendo con CopyLightRay. Revisá la IP y que la otra PC esté compartiendo.	That IP doesn't answer as a PC sharing with CopyLightRay. Check the IP and that the other PC is sharing.
+La PC que respondió no tiene la clave que mostró el aviso: puede ser otra PC haciéndose pasar por ella. Se cortó antes de enviar el código.	The PC that answered doesn't have the key it announced: another PC may be pretending to be it. The connection was cut before sending the code.
+Se frenó por seguridad: iba a borrar más de la mitad de los archivos de un lado. No se borró nada. Revisá las dos carpetas; si está bien, agregá --force en Extra rclone.	Stopped for safety: it was going to delete more than half of the files on one side. Nothing was deleted. Check both folders; if that's right, add --force in Extra rclone.
+Huella de la clave: 	Key fingerprint: 
+PC verificada con el código · huella 	PC verified with the code · fingerprint 
+El origen y el destino son la misma PC (	Source and destination are the same PC (
+). Para pasar archivos entre las dos PCs, elegí «Esta PC» del otro lado.	). To move files between the two PCs, choose «This PC» on the other side.
+Avisarme cuando haya una versión nueva	Tell me when there's a new version
+Buscar ahora	Check now
+Una vez por día consulta en GitHub un archivo chico y firmado.\nNo se envía nada sobre vos ni tu PC, y nada se instala solo.	Once a day it checks a small signed file on GitHub.\nNothing about you or your PC is sent, and nothing installs by itself.
+Consulta ahora si hay una versión más nueva.	Checks now whether there's a newer version.
+Página oficial: código fuente, versiones y novedades.	Official page: source code, releases and what's new.
+Tenés la última versión (	You have the latest version (
+La información de versiones no tiene una firma válida de Refection Engineer y se ignoró por seguridad.	The version information doesn't have a valid Refection Engineer signature and was ignored for safety.
+No se pudo consultar GitHub: 	Couldn't check GitHub:
+¿Querés que CopyLightRay te avise cuando haya una versión nueva?\n\nUna vez por día consulta un archivo chico y firmado en GitHub. No se envía nada sobre vos ni tu PC, y nada se instala solo: solo aparece un aviso con el enlace.\n\nSe puede cambiar después en «Acerca de».	Do you want CopyLightRay to tell you when there's a new version?\n\nOnce a day it checks a small signed file on GitHub. Nothing about you or your PC is sent, and nothing installs by itself: you just see a notice with the link.\n\nYou can change this later in «About».
+Descargar	Download
+Novedades	What's new
+Más tarde	Later
+Omitir esta versión	Skip this version
+Abre la página oficial de la versión en GitHub para bajarla.\nCopyLightRay no baja ni instala nada solo.	Opens the official release page on GitHub to download it.\nCopyLightRay doesn't download or install anything by itself.
+Oculta el aviso hasta la próxima vez que abras el programa.	Hides the notice until the next time you open the program.
+No avisar más de esta versión (sí de las siguientes).	Don't notify about this version again (later ones, yes).
+ está disponible (tenés la 	 is available (you have
+(sin notas)	(no notes)
+Verificación (SHA-256):	Verification (SHA-256):
+Este aviso está firmado digitalmente por Refection Engineer y fue verificado por CopyLightRay.	This notice is digitally signed by Refection Engineer and was verified by CopyLightRay.
+Novedades de 	What's new in
